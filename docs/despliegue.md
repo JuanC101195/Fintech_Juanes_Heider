@@ -118,6 +118,10 @@ az webapp deploy -g rg-motor-cartera -n motor-cartera-api-jc \
 curl https://motor-cartera-api-jc.azurewebsites.net/api/v1/catalogo
 ```
 
+Antes de desplegar:
+- `python herramientas/actualizar_usura.py` si ya salió la resolución del mes (la Superfinanciera la publica el último día hábil del mes anterior) y commit del CSV. Sin ella, un desembolso en un mes no cargado usa la última usura conocida y lo avisa en `porConfirmar`.
+- Después de desplegar: `cp docs/openapi.yaml docs/openapi-publicado.yaml` y commit, para que `CompatibilidadApiTest` compare contra lo que está en producción.
+
 Configuración de la app (ya aplicada):
 - `SERVER_PORT=80`
 - `JAVA_OPTS=-Xmx512m -XX:+UseSerialGC`

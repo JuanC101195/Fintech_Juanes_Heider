@@ -555,6 +555,8 @@ components:
           type: string
         soat:
           type: string
+        tasaEA:
+          type: string
         valorMoto:
           type: string
     DeudaDto:
@@ -798,6 +800,19 @@ components:
           type: string
         tasaPeriodica:
           type: string
+    OrigenTasaDto:
+      type: object
+      properties:
+        origen:
+          type: string
+        resolucion:
+          type: string
+        usuraEA:
+          type: string
+        vigenteDesde:
+          type: string
+        vigenteHasta:
+          type: string
     PeriodicidadDto:
       type: object
       properties:
@@ -894,6 +909,8 @@ components:
           type: string
         montoFinanciado:
           type: string
+        origenTasa:
+          $ref: "#/components/schemas/OrigenTasaDto"
         perfilReglas:
           type: string
         periodicidad:

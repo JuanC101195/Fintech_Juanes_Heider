@@ -144,7 +144,7 @@ const CLAVES_LINEA: Record<keyof Linea, true> = { codigo: true, nombre: true, ta
 const CLAVES_PERIODICIDAD: Record<keyof InfoPeriodicidad, true> = { codigo: true, periodosPorAnio: true, adjetivo: true, porConfirmar: true, diasNominales: true, unidadCuota: true, cuotasMaximas: true }
 const CLAVES_RESUMEN_SIMULACION: Record<Exclude<keyof ResumenSimulacion, 'prorrateoPrimeraCuota'>, true> = {
   linea: true, perfilReglas: true, serviciosPorCuota: true, montoFinanciado: true, tasaEA: true, tasaPeriodo: true, cuotas: true,
-  cuotaFinanciera: true, cuotaTotal: true, totalPagado: true, totalIntereses: true, totalServicios: true, periodicidad: true, porConfirmar: true,
+  cuotaFinanciera: true, cuotaTotal: true, totalPagado: true, totalIntereses: true, totalServicios: true, periodicidad: true, porConfirmar: true, origenTasa: true,
 }
 const CLAVES_RESUMEN_EJECUCION: Record<Exclude<keyof ResumenEjecucion, 'prorrateoPrimeraCuota'>, true> = {
   periodoFinal: true, estadoFinal: true, saldoFinal: true, totalPagadoCliente: true, cuotasVencidasMax: true, montoFinanciado: true,
@@ -154,7 +154,7 @@ const CLAVES_CASO_RESUMEN: Record<keyof CasoResumen, true> = { numero: true, nom
 // Las que el API omite cuando no aplican (@JsonInclude NON_NULL) son opcionales en el tipo; el ejemplo trae un subconjunto.
 const CLAVES_CREDITO: Record<keyof Credito, true> = {
   linea: true, periodicidad: true, cuotas: true, meses: true, valorMoto: true, pagoInicial: true, perfilReglas: true, matriculaRunt: true, soat: true,
-  prenda: true, gpsPlataforma: true, gastosComerciales: true, plazoLimitePeriodos: true, cobranzaActiva: true, fechaDesembolso: true, primerVencimiento: true,
+  prenda: true, gpsPlataforma: true, gastosComerciales: true, plazoLimitePeriodos: true, cobranzaActiva: true, fechaDesembolso: true, primerVencimiento: true, tasaEA: true,
 }
 
 const claves = (o: unknown) => Object.keys(o as object).sort()

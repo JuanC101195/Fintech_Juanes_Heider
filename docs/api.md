@@ -157,7 +157,7 @@ curl -X POST localhost:8080/api/v1/simulaciones -H 'Content-Type: application/js
   -d '{"linea":"CPPU","periodicidad":"QUINCENAL","cuotas":48,"meses":null,"valorMoto":"5100000","pagoInicial":"0","perfilReglas":"NEGOCIO"}'
 ```
 
-Request (`CreditoRequest`): se manda `cuotas` **o** `meses` (con meses, cuotas = ROUNDDOWN(meses × periodos por año / 12)). Si llegan los dos deben coincidir. Opcionales: `linea` (CPPU), `periodicidad` (SEMANAL), `valorMoto`, `pagoInicial` (0), `matriculaRunt`, `soat`, `prenda`, `gpsPlataforma`, `gastosComerciales` (los de Inputs), `plazoLimitePeriodos` (horizonte de proyección con saldo pendiente) y `cobranzaActiva` (COB-6: si al crédito se le causan gastos de cobranza; `true` por defecto, como el Excel; en `false` un pago tardío causa mora pero no cobranza) y `fechaDesembolso` + `primerVencimiento` (juntas; ver "Fechas y prorrateo de la primera cuota" abajo). Con el perfil NEGOCIO el valor diario de la cobranza sale de la clave `cobranzaDiaria`. Sin `plazoLimitePeriodos`, con el perfil NEGOCIO el límite son 24 meses en periodos del crédito (104 semanas, 48 quincenas, 24 meses; R4-PLAZO-LIMITE) y con EXCEL las 120 semanas del Excel convertidas (120 / 55 / 27). Eso vale también para `/escenarios`: con NEGOCIO una instrucción en la semana 110 de un crédito de 104 cuotas da 400, salvo que el request traiga `plazoLimitePeriodos`.
+Request (`CreditoRequest`): se manda `cuotas` **o** `meses` (con meses, cuotas = ROUNDDOWN(meses × periodos por año / 12)). Si llegan los dos deben coincidir. Opcionales: `linea` (CPPU), `periodicidad` (SEMANAL), `valorMoto`, `pagoInicial` (0), `matriculaRunt`, `soat`, `prenda`, `gpsPlataforma`, `gastosComerciales` (los de Inputs), `plazoLimitePeriodos` (horizonte de proyección con saldo pendiente) y `cobranzaActiva` (COB-6: si al crédito se le causan gastos de cobranza; `true` por defecto, como el Excel; en `false` un pago tardío causa mora pero no cobranza) y `fechaDesembolso` + `primerVencimiento` (juntas; ver "Fechas y prorrateo de la primera cuota" abajo) y `tasaEA` (ver "Tasa del crédito" abajo). Con el perfil NEGOCIO el valor diario de la cobranza sale de la clave `cobranzaDiaria`. Sin `plazoLimitePeriodos`, con el perfil NEGOCIO el límite son 24 meses en periodos del crédito (104 semanas, 48 quincenas, 24 meses; R4-PLAZO-LIMITE) y con EXCEL las 120 semanas del Excel convertidas (120 / 55 / 27). Eso vale también para `/escenarios`: con NEGOCIO una instrucción en la semana 110 de un crédito de 104 cuotas da 400, salvo que el request traiga `plazoLimitePeriodos`.
 
 ```json
 {"resumen": {"linea": "CPPU", "perfilReglas": "NEGOCIO", "montoFinanciado": "5904400", "tasaEA": "0.8762",
@@ -226,6 +226,22 @@ curl -X POST localhost:8080/api/v1/simulaciones -H 'Content-Type: application/js
 | `diferencia` | `interesProrrateado − interesSinProrrateo`: positiva si el primer periodo es más largo que uno normal, negativa si es más corto, 0 si no se aplicó. |
 
 Con fechas, `resumen.cuotaFinanciera`, `serviciosPorCuota` y `cuotaTotal` de `/simulaciones` son los de una **cuota regular** (la del periodo 2); la primera, prorrateada, está en `plan[0]`. `totalPagado` y `totalIntereses` ya incluyen el prorrateo. Ejemplos completos: [`api-ejemplos/simulacion-mensual-prorrateo.json`](api-ejemplos/simulacion-mensual-prorrateo.json) y [`api-ejemplos/escenario-semanal-prorrateo.json`](api-ejemplos/escenario-semanal-prorrateo.json).
+
+#### Tasa del crédito (`tasaEA` y `origenTasa`, 30 nov 2026)
+
+La tasa EA con que se origina el crédito y `resumen.origenTasa.origen`:
+
+| Caso | Tasa | `origen` |
+|---|---|---|
+| El request trae `tasaEA` (fracción, `"0.8744"`) | esa | `SOLICITUD` |
+| Sin `tasaEA`, perfil NEGOCIO, con fechas, mes cargado | usura certificada vigente en `fechaDesembolso` (noviembre 2026: `0.8844`, resolución 1707) | `USURA_DEL_MES` |
+| Igual, pero el mes aún no está en la tabla | la última usura cargada, con aviso en `porConfirmar` | `ULTIMA_USURA_CONOCIDA` |
+| Sin `tasaEA` y sin fechas, o perfil EXCEL, o fecha anterior a la tabla | la de la línea del catálogo (CPPU `0.8762`) | `LINEA` |
+
+- Con `fechaDesembolso`, una `tasaEA` mayor que la usura certificada de ese mes responde 400 `VALIDACION` con `detalle: {campo: "tasaEA", usuraEA, resolucion}`.
+- `origenTasa` trae además `usuraEA`, `resolucion`, `vigenteDesde` y `vigenteHasta` cuando hay una usura certificada vigente en la fecha de desembolso.
+- En `/escenarios` la tasa solo cambia si el request trae `tasaEA` (la tabla no se aplica por defecto: el backtesting y los casos fijan la tasa con `CAMBIO_TASA` / `USURA_VIGENTE`).
+- La tabla es `src/main/resources/tasas/usura-certificada.csv` (interés bancario corriente de la Superfinanciera, datos.gov.co `pare-7x5i`; usura = 1,5 × IBC con 4 decimales; `TasasCertificadas`). Se actualiza cada mes con `python herramientas/actualizar_usura.py` y se redespliega. El motor nunca mira el reloj: la fecha es la de desembolso del request.
 
 ### POST /api/v1/escenarios
 
@@ -329,6 +345,14 @@ curl -X POST localhost:8080/api/v1/clasificaciones -H 'Content-Type: application
   -d '{"valorRecibido":"400000","valorAdeudado":"355667"}'
 # {"pagoCorriente":"355667","abonoExtra":"44333"}
 ```
+
+## Compatibilidad con los consumidores (`CompatibilidadApiTest`)
+
+El API ya tiene consumidores con clave (Cartagena). `CompatibilidadApiTest` compara `docs/openapi.yaml` (el contrato actual, igual al que sirve el API por `OpenApiTest`) con `docs/openapi-publicado.yaml` (el que está en producción) y falla si se quita una ruta, un método, un código de respuesta, un parámetro, un esquema o un campo, si un campo cambia de tipo o si algo opcional pasa a ser obligatorio. Agregar sí se permite.
+
+- Un cambio que rompe se hace con aviso: lo viejo sigue vivo con `Deprecation`/`Link` (como las rutas con verbo del PR #84) mientras los consumidores migran, o se abre `/api/v2`.
+- Al desplegar: `cp docs/openapi.yaml docs/openapi-publicado.yaml` en el mismo commit del despliegue (ver `docs/despliegue.md`).
+- Un cambio de reglas de negocio no cambia el contrato pero sí las cifras: viaja la versión de reglas y se avisa a los consumidores.
 
 ## Ejemplos para el front (`docs/api-ejemplos/`)
 
