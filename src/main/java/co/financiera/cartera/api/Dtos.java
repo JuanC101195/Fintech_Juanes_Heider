@@ -35,7 +35,7 @@ public final class Dtos {
     public record CreditoRequest(String linea, String periodicidad, Integer cuotas, Integer meses, String valorMoto,
             String pagoInicial, String perfilReglas, String matriculaRunt, String soat, String prenda,
             String gpsPlataforma, String gastosComerciales, Integer plazoLimitePeriodos, Boolean cobranzaActiva,
-            String fechaDesembolso, String primerVencimiento) {
+            String fechaDesembolso, String primerVencimiento, String tasaEA) {
     }
 
     /**
@@ -99,7 +99,22 @@ public final class Dtos {
             String tasaPeriodo, int cuotas, String cuotaFinanciera, String serviciosPorCuota, String cuotaTotal,
             String totalPagado, String totalIntereses, String totalServicios, String periodicidad,
             List<String> porConfirmar,
-            @JsonInclude(JsonInclude.Include.NON_NULL) ProrrateoDto prorrateoPrimeraCuota) {
+            @JsonInclude(JsonInclude.Include.NON_NULL) ProrrateoDto prorrateoPrimeraCuota, OrigenTasaDto origenTasa) {
+    }
+
+    /**
+     * De dónde sale la {@code tasaEA} del crédito (ver {@code TasaCredito}): {@code SOLICITUD}, {@code USURA_DEL_MES},
+     * {@code ULTIMA_USURA_CONOCIDA} o {@code LINEA}. Los demás campos solo llegan si hay una usura certificada que
+     * aplique a la fecha de desembolso.
+     *
+     * @param usuraEA      usura certificada (1,5 × interés bancario corriente)
+     * @param resolucion   número de la resolución de la Superfinanciera
+     * @param vigenteDesde inicio de la vigencia (yyyy-MM-dd)
+     * @param vigenteHasta fin de la vigencia (yyyy-MM-dd)
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record OrigenTasaDto(String origen, String usuraEA, String resolucion, String vigenteDesde,
+            String vigenteHasta) {
     }
 
     /**

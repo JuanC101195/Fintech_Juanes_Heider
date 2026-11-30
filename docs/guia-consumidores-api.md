@@ -36,6 +36,7 @@ Responde el resumen del crédito (cuota, servicios, totales) y el plan de pagos 
 
 ## Lo que conviene saber
 
+- **Tasa del crédito:** mande `tasaEA` si su sistema ya la tiene pactada. Si no, con `fechaDesembolso` el motor usa la usura certificada de ese mes (perfil NEGOCIO) y lo dice en `resumen.origenTasa`; una `tasaEA` por encima de esa usura se rechaza con 400.
 - **Dinero y tasas viajan como texto decimal** (`"5904400"`, `"0.8762"`), sin redondear. Conviértalos con un tipo decimal (no `float`/`double`) y redondee solo al mostrar.
 - **Fechas:** `yyyy-MM-dd`. Con `fechaDesembolso` y `primerVencimiento` (las dos juntas) la primera cuota se cobra en proporción a los días. Las cuotas semanales vencen los martes, las quincenales el 5 y el 20 y las mensuales el 5.
 - **Perfil de reglas:** `NEGOCIO` aplica las reglas vigentes de la financiera; `EXCEL` reproduce el Excel de casos de referencia. Para producción use `NEGOCIO`.

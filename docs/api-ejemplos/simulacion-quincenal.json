@@ -13,7 +13,10 @@
     "totalIntereses" : "4612045.088",
     "totalServicios" : "7061442.912",
     "periodicidad" : "QUINCENAL",
-    "porConfirmar" : [ ]
+    "porConfirmar" : [ ],
+    "origenTasa" : {
+      "origen" : "LINEA"
+    }
   },
   "plan" : [ {
     "periodo" : 1,

@@ -71,6 +71,11 @@ public class ServicioCartera {
         ParametrosProducto p = ValidadorCredito.parametros(c, perfiles.reglas(perfil));
         Operacion o = ValidadorCredito.operacion(c);
         FechasCredito fechas = FechasCredito.de(c, p.periodicidad());
+        // Con NEGOCIO y fechas, sin tasaEA en el request, el crédito se origina con la usura certificada del mes del
+        // desembolso; con EXCEL o sin fechas, con la de la línea (la del Excel).
+        TasaCredito.Resuelta tasa = TasaCredito.resolver(c, ValidadorCredito.linea(c),
+                fechas == null ? null : fechas.desembolso(), perfil == Perfil.NEGOCIO);
+        p = p.conTasaEA(tasa.tasaEA());
         Escenario escenario = new Escenario(o, p).conReglas(perfiles.reglas(perfil)).conCobranzaActiva(ValidadorCredito.cobranzaActiva(c));
         if (fechas != null) {
             fechas.validarContra(perfiles.reglas(perfil), p.periodicidad());
@@ -94,14 +99,17 @@ public class ServicioCartera {
         ProrrateoDto prorrateo = fechas == null ? null : fechas.prorrateo(escenario, primero);
         // Con fechas la cuota del resumen es la regular (periodo 2): la primera puede venir prorrateada (P5-PRORRATEO).
         Movimiento regular = fechas != null && p.numeroCuotas() > 1 ? periodo(movs, 2) : primero;
-        List<String> porConfirmar = CatalogoServicio.POR_CONFIRMAR.contains(p.periodicidad())
-                ? List.of(p.periodicidad().name() + ": " + p.periodosPorAnio() + " periodos/año por confirmar con Diego")
-                : List.of();
+        List<String> porConfirmar = new ArrayList<>();
+        if (CatalogoServicio.POR_CONFIRMAR.contains(p.periodicidad())) {
+            porConfirmar.add(p.periodicidad().name() + ": " + p.periodosPorAnio() + " periodos/año por confirmar con Diego");
+        }
+        tasa.aviso().ifPresent(porConfirmar::add);
         ResumenSimulacion resumen = new ResumenSimulacion(ValidadorCredito.linea(c).name(), perfil.name(), texto(o.montoFinanciado()),
                 texto(p.tasaEA()), texto(Tasas.de(p, perfiles.reglas(perfil).baseDiasAnio()).periodica()), p.numeroCuotas(), texto(regular.cuotaFinanciera()),
                 texto(regular.serviciosCausados().total()),
                 texto(Calc.sumar(regular.cuotaFinanciera(), regular.serviciosCausados().total())), texto(totalPagado),
-                texto(totalIntereses), texto(totalServicios), p.periodicidad().name(), porConfirmar, prorrateo);
+                texto(totalIntereses), texto(totalServicios), p.periodicidad().name(), List.copyOf(porConfirmar), prorrateo,
+                tasa.origen());
         return new SimulacionResponse(resumen, plan);
     }
 
@@ -114,6 +122,12 @@ public class ServicioCartera {
         CreditoRequest c = r.credito();
         Perfil perfil = perfil(r.perfilReglas() != null ? r.perfilReglas() : c.perfilReglas(), Perfil.NEGOCIO);
         ParametrosProducto p = ValidadorCredito.parametros(c, perfiles.reglas(perfil));
+        if (c.tasaEA() != null) {
+            // En escenarios solo cambia la tasa si el request la trae (la tabla de usura no se aplica por defecto: el
+            // backtesting y los casos ya la fijan con CAMBIO_TASA / USURA_VIGENTE).
+            FechasCredito f = FechasCredito.de(c, p.periodicidad());
+            p = p.conTasaEA(TasaCredito.resolver(c, ValidadorCredito.linea(c), f == null ? null : f.desembolso(), false).tasaEA());
+        }
         Escenario e = new Escenario(ValidadorCredito.operacion(c), p).conReglas(perfiles.reglas(perfil))
                 .conCobranzaActiva(ValidadorCredito.cobranzaActiva(c));
         FechasCredito fechas = FechasCredito.de(c, p.periodicidad());
@@ -217,7 +231,7 @@ public class ServicioCartera {
                 texto(o.soat()), texto(o.prenda()), texto(o.gpsPlataforma()), texto(o.gastosComerciales()),
                 e.parametros().plazoLimitePeriodos(), e.cobranzaActiva(),
                 fechas == null ? null : fechas.desembolso().toString(),
-                fechas == null ? null : fechas.primerVencimiento().toString());
+                fechas == null ? null : fechas.primerVencimiento().toString(), null);
         return new CasoResponse(caso.resumen(), perfil.name(), credito, instrucciones, r.resumen(), r.movimientos(),
                 r.asientos());
     }

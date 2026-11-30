@@ -80,6 +80,17 @@ export interface Credito {
   fechaDesembolso?: string
   /** Primera fecha de pago ISO yyyy-MM-dd: martes en semanal, 5 o 20 en quincenal, 5 en mensual. */
   primerVencimiento?: string
+  /** Tasa EA del crédito (fracción). Sin ella: la usura certificada del mes del desembolso (NEGOCIO con fechas) o la de la línea. */
+  tasaEA?: string | null
+}
+
+/** De dónde sale la `tasaEA` de una simulación; los datos de la usura solo llegan si hay una vigente en la fecha de desembolso. */
+export interface OrigenTasa {
+  origen: 'SOLICITUD' | 'USURA_DEL_MES' | 'ULTIMA_USURA_CONOCIDA' | 'LINEA'
+  usuraEA?: string
+  resolucion?: string
+  vigenteDesde?: string
+  vigenteHasta?: string
 }
 
 /**
@@ -119,6 +130,8 @@ export interface ResumenSimulacion {
   porConfirmar: string[]
   /** Solo con fechas. Entonces `cuotaFinanciera` y `cuotaTotal` son los de una cuota regular (periodo 2). */
   prorrateoPrimeraCuota?: ProrrateoPrimeraCuota
+  /** De dónde sale `tasaEA`. */
+  origenTasa?: OrigenTasa
 }
 
 export interface FilaPlan {
