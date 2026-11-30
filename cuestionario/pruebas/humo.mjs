@@ -48,22 +48,22 @@ for (const [nombre, ancho, alto] of [['celular', 360, 780], ['escritorio', 1280,
   await page.goto(archivo)
   await page.getByLabel('Nombre de quien responde').fill('Diego González')
   await page.getByRole('radio', { name: /Respondo en el comentario/ }).first().check()
-  await page.getByLabel('Comentario de la pregunta R14-MARCA-SEMANAS', { exact: true }).fill('Lo decide el director financiero')
+  await page.getByLabel('Comentario de la pregunta R17-ESPIRAL-COBRANZA', { exact: true }).fill('Lo decide el director financiero')
   const p = await problemas(page)
   console.log(`${nombre}: problemas de diseño ${JSON.stringify(p)} · errores JS ${errores.length}`)
   fallas += p.length + errores.length
   await page.screenshot({ path: path.join(salida, `cuestionario-${nombre}.png`), fullPage: true })
 
   if (nombre === 'escritorio') {
-    // Una pregunta con solo comentario, sin escoger opción, también se guarda como completa (R14-MARCA-SEMANAS, arriba).
+    // Una pregunta con solo comentario, sin escoger opción, también se guarda como completa (R17-ESPIRAL-COBRANZA, arriba).
     await page.screenshot({ path: path.join(salida, 'cuestionario-comentario.png'), fullPage: true })
-    // La ronda 14 (R14-*) aparece en su bloque (Contabilidad) y se puede responder escogiendo una opción.
+    // La ronda 17 (R17-SERVICIOS-CIERRE) aparece en su bloque (Contabilidad) y se puede responder escogiendo una opción.
     await page.getByRole('navigation', { name: 'Bloques de preguntas' }).getByRole('button', { name: /Contabilidad/ }).click()
     await page.getByRole('radio', { name: /Se le pagan al tercero con el fondo de garantías/i }).check()
-    // La ronda 15 (R15-BASE-360) aparece en su bloque (Cambio de tasa y usura) y se responde escogiendo una opción.
-    await page.getByRole('navigation', { name: 'Bloques de preguntas' }).getByRole('button', { name: /Cambio de tasa/ }).click()
-    await page.getByRole('radio', { name: /Solo la cuota usa 360/i }).check()
-    // R14-MARCA-SEMANAS (Pagos, mora y cobranza) queda respondida solo con el comentario escrito arriba.
+    // R17-VARIOS-PAGOS-PERIODO (Pagos, mora y cobranza) se responde escogiendo una opción.
+    await page.getByRole('navigation', { name: 'Bloques de preguntas' }).getByRole('button', { name: /Pagos, mora/ }).click()
+    await page.getByRole('radio', { name: /Se suman todos los pagos del periodo/i }).check()
+    // R17-ESPIRAL-COBRANZA (Pagos, mora y cobranza) queda respondida solo con el comentario escrito arriba.
     await page.getByRole('button', { name: 'Enviar respuestas', exact: true }).click()
     await page.getByText(/¡Recibidas!/).waitFor({ timeout: 10000 })
     const ultimo = enviados.at(-1)

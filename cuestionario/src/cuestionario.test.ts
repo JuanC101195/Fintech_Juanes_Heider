@@ -20,7 +20,7 @@ describe('preguntas', () => {
     expect(RESPONDIDAS.length + PREGUNTAS.length).toBe(TODAS.length)
     expect(RESPONDIDAS.map((p) => p.id)).toEqual(expect.arrayContaining(['P1', 'P7', 'A1', 'A2', 'C4', 'PTOPE', 'S3', 'X4']))
     for (const p of PREGUNTAS) expect(p.respondida, p.id).toBeUndefined()
-    for (const p of RESPONDIDAS) expect(p.respondida!.referencia, p.id).toMatch(/^(P-\d{2}|Excel|Respuestas 20 oct|Ronda 3|Ronda 4|Ronda 5|Ronda 6|Ronda 7|Ronda 8|Ronda 9|Rondas 10 y 11|Ronda 12|Ronda 13|Documento 22 oct)/)
+    for (const p of RESPONDIDAS) expect(p.respondida!.referencia, p.id).toMatch(/^(P-\d{2}|Excel|Respuestas 20 oct|Ronda 3|Ronda 4|Ronda 5|Ronda 6|Ronda 7|Ronda 8|Ronda 9|Rondas 10 y 11|Ronda 12|Ronda 13|Rondas 14 y 15|Documento 19 nov|Documento 22 oct)/)
     for (const b of BLOQUES_ABIERTOS) expect(PREGUNTAS.some((p) => p.bloque === b), b).toBe(true)
     expect(BLOQUES_ABIERTOS.every((b) => (BLOQUES as readonly string[]).includes(b))).toBe(true)
   })
@@ -90,8 +90,25 @@ describe('preguntas', () => {
     expect(TODAS.find((p) => p.id === 'R10-PERIODO-ATRASADO')!.respondida!.nota).toBeUndefined()
     expect(TODAS.find((p) => p.id === 'R11-SEGUROS-TRAS-SUSPENSION')!.respondida!.nota).toBeUndefined()
 
-    expect(PREGUNTAS.map((p) => p.id).sort()).toEqual(['R14-MARCA-SEMANAS', 'R14-SERVICIOS-CIERRE', 'R15-BASE-360', 'R15-COBRANZA-CUOTA', 'R15-COBRANZA-FIN', 'R15-COBRANZA-REEMPLAZA', 'R16-PRIMERA-CUOTA-EXCEL'])
+    expect(PREGUNTAS.map((p) => p.id).sort()).toEqual(['R17-ESPIRAL-COBRANZA', 'R17-PAGO-PERIODO', 'R17-SERVICIOS-CIERRE', 'R17-VARIOS-PAGOS-PERIODO'])
     for (const p of PREGUNTAS) expect(p.opciones.filter((o) => o.codigo !== CODIGO_PENDIENTE).length, p.id).toBeGreaterThanOrEqual(2)
+  })
+
+  it('la ronda 17 pregunta la espiral de la cobranza, el periodo de un pago con fecha, varios pagos por periodo y repite los servicios al cierre', () => {
+    const q = (id: string) => TODAS.find((p) => p.id === id)!
+    const cod = (id: string) => q(id).opciones.map((o) => o.codigo).filter((c) => c !== CODIGO_PENDIENTE)
+    expect(cod('R17-ESPIRAL-COBRANZA')).toEqual(['mantener-espiral', 'solo-cuota-propia', 'cuota-antes-que-pendiente', 'tope-cargos', 'otro'])
+    expect(q('R17-ESPIRAL-COBRANZA').contexto).toContain('2.575.000')
+    expect(cod('R17-PAGO-PERIODO')).toEqual(['ultima-vencida-o-adelanto', 'cuota-mas-antigua', 'proxima-a-vencer', 'otro'])
+    expect(cod('R17-VARIOS-PAGOS-PERIODO')).toEqual(['se-suman', 'cada-uno-en-su-fecha', 'otro'])
+    // R14-SERVICIOS-CIERRE se repite con los mismos códigos del importador, sin la opción de consultar.
+    expect(cod('R17-SERVICIOS-CIERRE')).toEqual(['no-se-paga-lo-no-recaudado', 'cxc-fondo-garantias', 'gasto-financiera', 'otro'])
+    expect(q('R14-SERVICIOS-CIERRE').respondida!.reemplazadaPor).toBe('R17-SERVICIOS-CIERRE')
+    // Las rondas 14 a 16 quedan respondidas (D89 a D92).
+    for (const id of ['R14-MARCA-SEMANAS', 'R15-COBRANZA-CUOTA', 'R15-COBRANZA-REEMPLAZA', 'R15-COBRANZA-FIN', 'R15-BASE-360']) expect(q(id).respondida!.fecha, id).toBe('18 nov 2026')
+    expect(q('R16-PRIMERA-CUOTA-EXCEL').respondida!.fecha).toBe('19 nov 2026')
+    // Aún no tienen clave de motor: ninguna opción produce ajustes.
+    for (const p of TODAS.filter((x) => x.id.startsWith('R17-'))) expect(p.opciones.every((o) => !o.ajustes), p.id).toBe(true)
   })
 
   it('la ronda 11 pregunta los seguros tras la suspensión, la base del 0,3 %, su periodización y la contabilidad del seguro y el IVA', () => {
@@ -169,10 +186,10 @@ describe('preguntas', () => {
     expect(TODAS.find((p) => p.id === 'R13-CONGELAR-CREDITO')!.respondida!.respuesta).toContain('se corre el calendario'.replace('se', 'Se'))
   })
 
-  it('la ronda 14 pregunta solo lo que la ronda 13 dejó abierto, con lo que hace el motor hoy', () => {
-    const q = (id: string) => PREGUNTAS.find((p) => p.id === id)!
+  it('la ronda 14 preguntó lo que la ronda 13 dejó abierto, con lo que hacía el motor (respondida el 18 nov)', () => {
+    const q = (id: string) => TODAS.find((p) => p.id === id)!
     const cod = (id: string) => q(id).opciones.map((o) => o.codigo).filter((c) => c !== CODIGO_PENDIENTE)
-    const ronda13 = PREGUNTAS.filter((p) => p.id.startsWith('R14-'))
+    const ronda13 = TODAS.filter((p) => p.id.startsWith('R14-'))
     expect(ronda13).toHaveLength(2)
     expect(cod('R14-SERVICIOS-CIERRE')).toEqual(['no-se-paga-lo-no-recaudado', 'cxc-fondo-garantias', 'gasto-financiera', 'otro', 'consulto-contabilidad'])
     expect(cod('R14-MARCA-SEMANAS')).toEqual(['mismo-cociente', 'periodos-atrasados', 'otro'])
@@ -188,10 +205,10 @@ describe('preguntas', () => {
     }
   })
 
-  it('la ronda 15 pregunta los supuestos de la cobranza temporal de 25.000 y de la base 360, y la ronda 14 sigue abierta con el ejemplo de la marca', () => {
-    const q = (id: string) => PREGUNTAS.find((p) => p.id === id)!
+  it('la ronda 15 pregunta los supuestos de la cobranza temporal de 25.000 y de la base 360, con el ejemplo de la marca (respondidas el 18 nov)', () => {
+    const q = (id: string) => TODAS.find((p) => p.id === id)!
     const cod = (id: string) => q(id).opciones.map((o) => o.codigo).filter((c) => c !== CODIGO_PENDIENTE)
-    const ronda15 = PREGUNTAS.filter((p) => p.id.startsWith('R15-'))
+    const ronda15 = TODAS.filter((p) => p.id.startsWith('R15-'))
     expect(ronda15.map((p) => p.id)).toEqual(['R15-COBRANZA-CUOTA', 'R15-COBRANZA-REEMPLAZA', 'R15-COBRANZA-FIN', 'R15-BASE-360'])
     expect(cod('R15-COBRANZA-CUOTA')).toEqual(['por-cuota-una-vez', 'por-cuota-con-pendientes', 'por-periodo-en-mora', 'otro'])
     expect(cod('R15-COBRANZA-REEMPLAZA')).toEqual(['reemplaza', 'se-suma', 'reemplaza-definitiva', 'otro'])
@@ -249,7 +266,7 @@ describe('preguntas', () => {
 
   it('las reemplazadas apuntan a una pregunta que existe y las que esperan un documento no se vuelven a preguntar', () => {
     const reemplazadas = RESPONDIDAS.filter((p) => p.respondida!.reemplazadaPor)
-    expect(reemplazadas.map((p) => p.id).sort()).toEqual(['A3', 'C5', 'CON-4', 'P5-LIMITE-DESDE', 'PPER-1', 'R11-CONTABILIDAD-SEGURO-IVA', 'R13-SERVICIOS-CIERRE-ASIENTO', 'R2', 'R4-CASO13', 'R6-COBRANZA-ACTIVA', 'R6-RECUP-VS-CASO11', 'REC-6', 'ROL-1', 'T5', 'USU-3', 'USU-8'])
+    expect(reemplazadas.map((p) => p.id).sort()).toEqual(['A3', 'C5', 'CON-4', 'P5-LIMITE-DESDE', 'PPER-1', 'R11-CONTABILIDAD-SEGURO-IVA', 'R13-SERVICIOS-CIERRE-ASIENTO', 'R14-SERVICIOS-CIERRE', 'R2', 'R4-CASO13', 'R6-COBRANZA-ACTIVA', 'R6-RECUP-VS-CASO11', 'REC-6', 'ROL-1', 'T5', 'USU-3', 'USU-8'])
     for (const p of reemplazadas) expect(TODAS.map((x) => x.id), p.id).toContain(p.respondida!.reemplazadaPor)
     for (const id of ['COB-1', 'COB-2', 'COB-3', 'PPER-8', 'CON-1']) {
       expect(RESPONDIDAS.find((p) => p.id === id)!.respondida!.nota, id).toMatch(/^Pendiente: /)
@@ -345,7 +362,7 @@ describe('respuestas', () => {
   })
 
   it('cuenta el avance', () => {
-    expect(avance({ 'R14-SERVICIOS-CIERRE': { codigo: 'cxc-fondo-garantias' }, 'R14-MARCA-SEMANAS': { comentario: 'Depende de la política' }, 'R4-T5': { comentario: 'No cuenta' } }).completas).toBe(2)
+    expect(avance({ 'R17-SERVICIOS-CIERRE': { codigo: 'cxc-fondo-garantias' }, 'R17-PAGO-PERIODO': { comentario: 'Depende de la política' }, 'R4-T5': { comentario: 'No cuenta' } }).completas).toBe(2)
     expect(avance({}).total).toBe(PREGUNTAS.length)
     // Lo que ya respondió negocio no cuenta en el avance.
     expect(avance({ P1: { codigo: 'servicios-antes' } }).completas).toBe(0)
@@ -355,7 +372,7 @@ describe('respuestas', () => {
 describe('guardado en la nube', () => {
   const estado: Estado = {
     respondente: { nombre: 'Diego González', cargo: 'Dueño de producto' },
-    respuestas: { 'R14-SERVICIOS-CIERRE': { codigo: 'otro', texto: 'Comité trimestral' }, 'R14-MARCA-SEMANAS': { comentario: 'Así' } },
+    respuestas: { 'R17-SERVICIOS-CIERRE': { codigo: 'otro', texto: 'Comité trimestral' }, 'R17-PAGO-PERIODO': { comentario: 'Así' } },
   }
 
   it('guarda las mismas filas que lee el importador', () => {
@@ -365,9 +382,9 @@ describe('guardado en la nube', () => {
     expect(JSON.parse(e.encabezados)).toEqual([...ENCABEZADOS])
     const filas: (string | number)[][] = JSON.parse(e.filas)
     expect(filas).toHaveLength(PREGUNTAS.length)
-    expect(filas.find((f) => f[0] === 'R14-SERVICIOS-CIERRE')).toContain('Comité trimestral')
-    expect(filas.find((f) => f[0] === 'R14-MARCA-SEMANAS')).toContain('Así')
-    expect(filas.find((f) => f[0] === 'R14-MARCA-SEMANAS')![10]).toBe('Sí')
+    expect(filas.find((f) => f[0] === 'R17-SERVICIOS-CIERRE')).toContain('Comité trimestral')
+    expect(filas.find((f) => f[0] === 'R17-PAGO-PERIODO')).toContain('Así')
+    expect(filas.find((f) => f[0] === 'R17-PAGO-PERIODO')![10]).toBe('Sí')
   })
 
   it('manda la fila a la tabla y avisa si falla', async () => {
@@ -399,8 +416,8 @@ describe('exportación a Excel', () => {
     const estado: Estado = {
       respondente: { nombre: 'Diego González', cargo: 'Dueño de producto' },
       respuestas: {
-        'R14-MARCA-SEMANAS': { codigo: 'mismo-cociente', comentario: 'Así lo hacemos hoy' },
-        'R14-SERVICIOS-CIERRE': { codigo: 'otro', texto: 'Comité trimestral' },
+        'R17-PAGO-PERIODO': { codigo: 'ultima-vencida-o-adelanto', comentario: 'Así lo hacemos hoy' },
+        'R17-SERVICIOS-CIERRE': { codigo: 'otro', texto: 'Comité trimestral' },
       },
     }
     const libro = await construirLibro(estado, new Date('2026-10-08T10:00:00'))
@@ -419,14 +436,14 @@ describe('exportación a Excel', () => {
       })
       return encontrada!
     }
-    expect(fila('R14-MARCA-SEMANAS').getCell(4).value).toBe('mismo-cociente')
-    expect(fila('R14-MARCA-SEMANAS').getCell(9).value).toBe('Así lo hacemos hoy')
+    expect(fila('R17-PAGO-PERIODO').getCell(4).value).toBe('ultima-vencida-o-adelanto')
+    expect(fila('R17-PAGO-PERIODO').getCell(9).value).toBe('Así lo hacemos hoy')
     // Las ya respondidas no van en la hoja.
     expect(fila('P1')).toBeUndefined()
     expect(fila('R4-QUIN')).toBeUndefined()
-    expect(fila('R14-SERVICIOS-CIERRE').getCell(8).value).toBe('Comité trimestral')
-    expect(fila('R14-SERVICIOS-CIERRE').getCell(11).value).toBe('Sí')
-    expect(fila('R14-MARCA-SEMANAS').getCell(11).value).toBe('Sí')
+    expect(fila('R17-SERVICIOS-CIERRE').getCell(8).value).toBe('Comité trimestral')
+    expect(fila('R17-SERVICIOS-CIERRE').getCell(11).value).toBe('Sí')
+    expect(fila('R17-PAGO-PERIODO').getCell(11).value).toBe('Sí')
 
     const efecto = leido.getWorksheet('Efecto de lo elegido')!
     expect(efecto.rowCount).toBe(1)

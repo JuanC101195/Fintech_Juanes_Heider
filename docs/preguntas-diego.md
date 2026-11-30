@@ -2,9 +2,20 @@
 
 Salen de reproducir el Excel celda por celda (2026-10-08). El motor hoy **reproduce el Excel tal cual** en los 9 casos; estas preguntas son para decidir si el Excel es la regla final. El detalle de cada una está en `docs/reglas/caso-N.md`.
 
-> **Estado al 2026-11-06 (el detalle de rondas es del 22 oct).** Este consolidado es de la primera ronda (8 oct); casi todo está respondido (ver `decisiones.md`, D1 a D55, y `completitud-reglas.md`). Las rondas 5 y 6 se respondieron el 22 oct (`respuestas-diego-2026-10-22-ronda5-6.md`): prorrateo de la primera cuota (D48), pago antes de la primera cuota (D49), caso 13 (D50), usura a 1 día hábil (D51), costo de la dación (D52), límite de un crédito corto (D53) y recuperación solo marcada por el motor (D54) quedaron cerrados. Las rondas 7, 8 y 9 ya están respondidas (D56 a D64). Diego respondió el 31 oct 9 de las 11 de las rondas 10 y 11 (`respuestas-diego-2026-10-31-ronda10-11.md`, D65 a D73; el rediseño de servicios y cobranza en la ADR 0006). El 1 nov respondió las 13 abiertas (`respuestas-diego-2026-11-01-ronda12.md`, D74 a D83; ADR 0007). El 2 nov respondió la ronda 13 (D84 a D86, ADR 0008) y el 5 nov dejó abiertas las 2 de la ronda 14 y dio dos instrucciones nuevas (D88 temporal y D89, ADR 0009, `respuestas-diego-2026-11-05-ronda14-y-nuevas.md`). **Abiertas hoy (6 nov):** las 2 de la ronda 14 y las 4 de la ronda 15 (abajo).
+> **Estado al 2026-11-30: ronda 17 abierta (4 preguntas); rondas 14 a 16 respondidas.** **Estado al 2026-11-06 (el detalle de rondas es del 22 oct).** Este consolidado es de la primera ronda (8 oct); casi todo está respondido (ver `decisiones.md`, D1 a D55, y `completitud-reglas.md`). Las rondas 5 y 6 se respondieron el 22 oct (`respuestas-diego-2026-10-22-ronda5-6.md`): prorrateo de la primera cuota (D48), pago antes de la primera cuota (D49), caso 13 (D50), usura a 1 día hábil (D51), costo de la dación (D52), límite de un crédito corto (D53) y recuperación solo marcada por el motor (D54) quedaron cerrados. Las rondas 7, 8 y 9 ya están respondidas (D56 a D64). Diego respondió el 31 oct 9 de las 11 de las rondas 10 y 11 (`respuestas-diego-2026-10-31-ronda10-11.md`, D65 a D73; el rediseño de servicios y cobranza en la ADR 0006). El 1 nov respondió las 13 abiertas (`respuestas-diego-2026-11-01-ronda12.md`, D74 a D83; ADR 0007). El 2 nov respondió la ronda 13 (D84 a D86, ADR 0008) y el 5 nov dejó abiertas las 2 de la ronda 14 y dio dos instrucciones nuevas (D88 temporal y D89, ADR 0009, `respuestas-diego-2026-11-05-ronda14-y-nuevas.md`). **Abiertas hoy (6 nov):** las 2 de la ronda 14 y las 4 de la ronda 15 (abajo).
 
-## Ronda 16 · Abierta (11 nov 2026)
+## Ronda 17 · Abierta (30 nov 2026)
+
+Lo que dejaron abierto las respuestas del 18 y 19 nov (D89 a D92) y lo que necesita la guía para quien consume el API. R14-SERVICIOS-CIERRE se repite, como pidió Diego. Ninguna cambia el motor todavía.
+
+| ID | Pregunta | Opciones |
+|---|---|---|
+| R17-ESPIRAL-COBRANZA | Con D91, un cliente que paga la cuota 2 un día tarde y luego paga 168.871 cada semana a tiempo causa 25.000 todas las semanas (103 cargos, 2.575.000), queda marcado en la semana 14 y termina debiendo 5.130.501. ¿Es la intención? | (a) Sí, mientras no se ponga al día (lo que hace el motor). (b) El cargo solo cuando la cuota del periodo no se paga completa y a tiempo. (c) El pago cubre primero la cuota del periodo y luego lo pendiente. (d) Se mantiene con un tope de cargos. (e) Otra. |
+| R17-PAGO-PERIODO | Un pago con fecha, ¿a qué periodo se asigna? | (a) Última cuota vencida a la fecha del pago; si ya estaba pagada, adelanto de la siguiente (lo que dice la guía). (b) Siempre la cuota pendiente más antigua. (c) La próxima cuota por vencer. (d) Otra. |
+| R17-VARIOS-PAGOS-PERIODO | Varios pagos dentro de un mismo periodo, ¿se suman o cada uno se aplica en su fecha? | (a) Se suman y se aplican como uno. (b) Cada uno en su fecha, por prelación. (c) Otra. |
+| R17-SERVICIOS-CIERRE | En la dación o la retoma, ¿qué pasa con los servicios causados y no recaudados? (repite R14-SERVICIOS-CIERRE, ya validada) | (a) Solo se le paga al tercero lo recaudado (lo que hace el motor). (b) Con el fondo de garantías. (c) Gasto de la financiera. (d) Otra, con asiento y PUC. |
+
+## Ronda 16 · Respondida (19 nov 2026, D90)
 
 El Excel que Diego mandó el 11 nov (`logica para 1ra cuota parcial.xlsx`) cambia la regla de la primera cuota parcial que respondió en las rondas 10, 12 y 13 (D66, D79, D84). El motor sigue con la regla anterior hasta que responda. Ejemplo con su crédito (5.603.760, 64 cuotas semanales, 5 de 7 días, EA 88,44 %, servicios semanales de 65.000,55): con su lógica la primera cuota es de 173.292 y la última de 149.387; con la regla actual, de 136.960 y 208.482; intereses totales 2.473.018 contra 2.495.781. Su Excel traía la EA en 89,77 %; se usó 88,44 %, el tope certificado de noviembre de 2026.
 
@@ -12,7 +23,7 @@ El Excel que Diego mandó el 11 nov (`logica para 1ra cuota parcial.xlsx`) cambi
 |---|---|---|
 | R16-PRIMERA-CUOTA-EXCEL | ¿El motor pasa a la lógica de su Excel: cuota fija de capital más interés desde el inicio, primera cuota con interés y servicios por los días transcurridos pero con la cuota fija completa de capital más interés, sin capital diferido, y la última cuota menor? | (a) Sí, reemplaza la regla actual (D66, D79, D84) en todos los créditos. (b) Sí, pero solo para los créditos que se originen desde que entre en vigencia. (c) No: era solo para el simulador; el motor mantiene la regla actual. (d) Otra regla. |
 
-## Ronda 15 · Abierta (6 nov 2026)
+## Ronda 15 · Respondida (18 nov 2026, D89 y D91; R14-MARCA-SEMANAS → D92; R14-SERVICIOS-CIERRE pasa a la ronda 17)
 
 Los supuestos con que el motor implementó las instrucciones del 5 nov (cobranza temporal de 25.000 y base 360). Siguen abiertas R14-SERVICIOS-CIERRE (Diego pidió volver a verla) y R14-MARCA-SEMANAS (con el ejemplo detallado que pidió).
 
