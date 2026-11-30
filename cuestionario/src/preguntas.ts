@@ -2525,7 +2525,87 @@ function conPendiente(p: Pregunta): Pregunta {
   return p.opciones.some((o) => o.codigo === CODIGO_PENDIENTE) ? p : { ...p, opciones: [...p.opciones, OPCION_PENDIENTE] }
 }
 
-export const TODAS: Pregunta[] = [...BASE, ...RONDA_3, ...RONDA_4, ...RONDA_5, ...RONDA_6, ...RONDA_7, ...RONDA_8, ...RONDA_9, ...RONDA_10, ...RONDA_11, ...RONDA_12, ...RONDA_13, ...RONDA_14, ...RONDA_15, ...RONDA_16].map((p) => {
+// Ronda 17 (30 nov 2026): lo que dejaron abierto las respuestas de Diego del 18 y 19 de noviembre (D90 a D92) y lo que pide la guía
+// para consumidores del API (cómo convertir pagos con fecha en periodos). R14-SERVICIOS-CIERRE se vuelve a preguntar, como pidió Diego.
+const RONDA_17: Pregunta[] = [
+  {
+    id: 'R17-ESPIRAL-COBRANZA',
+    bloque: PAGOS,
+    titulo: 'Cobranza de 25.000: un cliente que paga su cuota exacta cada semana tras un solo día de atraso, ¿debe quedar en mora para siempre?',
+    contexto:
+      'En la ronda 15 usted respondió que el cargo de 25.000 se cobra una vez por cada cuota, pero también cuando la cuota se paga a tiempo y queda algo pendiente de antes. Así lo aplica hoy el motor (D91) y tiene un efecto que queremos confirmar con usted. Como la prelación cobra primero lo pendiente, cuando el cliente paga solo la cuota exacta, esa plata cubre primero el cargo y la mora de antes y vuelve a faltar un pedazo de la cuota del periodo. Ese faltante genera otro cargo de 25.000, y así cada semana. Ejemplo calculado por el motor (operación del Excel, crédito semanal, cuota total 168.871): el cliente paga la cuota 2 un día tarde y desde la semana 3 paga 168.871 cada martes, a tiempo y sin falta. Resultado: le cobran 25.000 todas las semanas (103 cargos, 2.575.000 en total) y 2.555.501 de mora; lo pendiente crece unos 25.000 por semana (75.978 en la semana 4, 236.459 en la 10); en la semana 14 el crédito queda marcado "listo para recuperar" y al terminar las 104 semanas sigue en mora debiendo 5.130.501. Si en la semana 3 hubiera pagado 26.000 más (194.871), se pone al día y no vuelve a pagar cargos.',
+    excelHoy: 'El Excel cobra 3.000 por día de atraso (caso 9) y no tiene el cargo de 25.000.',
+    opciones: [
+      { codigo: 'mantener-espiral', texto: 'Es correcto: mientras no se ponga al día, se le cobran 25.000 cada semana (lo que hace el motor)' },
+      { codigo: 'solo-cuota-propia', texto: 'El cargo se cobra solo cuando la cuota de ese periodo no se paga completa y a tiempo; lo pendiente de antes sigue causando mora pero no genera un cargo nuevo' },
+      { codigo: 'cuota-antes-que-pendiente', texto: 'El pago del periodo se aplica primero a la cuota del periodo y el resto a lo pendiente: si paga la cuota completa a tiempo no hay cargo nuevo' },
+      { codigo: 'tope-cargos', texto: 'Se mantiene, pero con un tope de cargos por un mismo atraso', detalle: 'Indique el tope (número de cargos o valor máximo).', pideTexto: true },
+      { codigo: 'otro', texto: 'Otra regla', pideTexto: true },
+    ],
+  },
+  {
+    id: 'R17-PAGO-PERIODO',
+    bloque: PAGOS,
+    titulo: 'Pago con fecha: ¿a qué periodo (cuota) se le asigna?',
+    contexto:
+      'Los sistemas que se conectan al motor registran pagos con fecha y valor ("el cliente pagó 150.000 el 19 de noviembre") y el motor los recibe por periodo. La guía para esos sistemas dice hoy: el pago va al periodo de la última cuota vencida a la fecha del pago; si la cuota de ese periodo ya estaba pagada, es un adelanto de la siguiente cuota y va al periodo siguiente. Ejemplo (crédito semanal con vencimientos los martes 3, 10, 17 y 24 de noviembre): un pago del jueves 12 de noviembre va a la cuota del 10 (2 días de atraso); un pago del lunes 9, si la cuota del 3 ya estaba pagada, es adelanto de la cuota del 10 y llega a tiempo. Necesitamos confirmar que esa es la regla de la financiera.',
+    excelHoy: 'El Excel trabaja por periodos y no tiene fechas de pago.',
+    opciones: [
+      { codigo: 'ultima-vencida-o-adelanto', texto: 'Al periodo de la última cuota vencida a la fecha del pago; si ya estaba pagada, adelanto de la siguiente (lo que dice la guía)' },
+      { codigo: 'cuota-mas-antigua', texto: 'Siempre a la cuota pendiente más antigua, sin importar la fecha del pago' },
+      { codigo: 'proxima-a-vencer', texto: 'A la próxima cuota por vencer a la fecha del pago (lo atrasado se cobra por prelación dentro de ese periodo)' },
+      { codigo: 'otro', texto: 'Otra regla', pideTexto: true },
+    ],
+  },
+  {
+    id: 'R17-VARIOS-PAGOS-PERIODO',
+    bloque: PAGOS,
+    titulo: 'Varios pagos dentro de un mismo periodo: ¿se suman o se aplica cada uno por separado?',
+    contexto:
+      'Un cliente puede pagar la cuota en partes. Ejemplo (cuota total 168.871, vence el martes): paga 100.000 el lunes y 68.871 el miércoles. Si los pagos del periodo se suman, la cuota queda completa con 1 día de atraso: se cobra un cargo de 25.000 y la mora de ese día. Si cada pago se aplica por separado en su fecha, el lunes se abonan 100.000 a tiempo, el martes vence la cuota con 68.871 sin pagar y el miércoles ese pago cubre lo atrasado: el cargo es el mismo, pero cambia lo que se ve día a día (estado, mora por días) y cómo se reporta. El caso que más cambia: si el segundo pago llega el mismo martes, sumados son la cuota completa y a tiempo (sin cargo). Hoy la guía les pide a los sistemas consultar con la financiera antes de enviar varios pagos de un mismo periodo.',
+    excelHoy: 'El Excel registra un solo pago por periodo.',
+    opciones: [
+      { codigo: 'se-suman', texto: 'Se suman todos los pagos del periodo y se aplican como uno solo; el atraso es el del pago que completa la cuota' },
+      { codigo: 'cada-uno-en-su-fecha', texto: 'Cada pago se aplica por separado en su fecha, por prelación, con los días de atraso de cada uno' },
+      { codigo: 'otro', texto: 'Otra regla', pideTexto: true },
+    ],
+  },
+  {
+    id: 'R17-SERVICIOS-CIERRE',
+    bloque: CONTABILIDAD,
+    titulo: 'Dación o retoma: ¿qué pasa con los servicios que se causaron y nunca se recaudaron? (ya validado)',
+    contexto:
+      'En la ronda 14 usted marcó "al tercero solo se le paga lo que se recaudó; los servicios no recaudados se extinguen y no se le pagan" y pidió volver a preguntarla en esta sesión, una vez validada. Así lo hace hoy el motor: de los servicios pendientes, la parte que cubre el valor de la moto es recaudo y se gira al tercero; el resto se extingue contra las cuentas por cobrar de cada servicio. Ejemplo: quedan 121.465 de servicios pendientes y la moto solo cubre 21.465; al tercero se le giran 21.465 y los 100.000 restantes se extinguen. Indique también, si ya lo tiene, el código PUC de la cuenta de terceros (hoy 2815, provisional).',
+    excelHoy: 'El Excel extingue todos los servicios pendientes contra sus cuentas por cobrar y no le paga nada al tercero.',
+    opciones: [
+      { codigo: 'no-se-paga-lo-no-recaudado', texto: 'Confirmado: al tercero solo se le paga lo que se recaudó; lo no recaudado se extingue (lo que hace el motor)' },
+      { codigo: 'cxc-fondo-garantias', texto: 'Se le pagan al tercero con el fondo de garantías, junto con el faltante de la dación' },
+      { codigo: 'gasto-financiera', texto: 'Los asume la financiera como gasto y se le pagan al tercero' },
+      { codigo: 'otro', texto: 'Otra política', detalle: 'Indique qué se le paga al tercero, con qué asiento y con qué cuentas (incluido el PUC).', pideTexto: true },
+    ],
+  },
+]
+
+// Respondidas por el cuestionario (Diego, 18 de noviembre de 2026, 23:24): rondas 14 y 15. Quedan decididas D89, D91 y D92;
+// R14-SERVICIOS-CIERRE la marcó pero pidió volver a preguntarla (R17-SERVICIOS-CIERRE).
+const REF_RONDAS_14_15 = 'Rondas 14 y 15'
+const RESPONDIDAS_18_NOV: Record<string, Omit<Respondida, 'fecha'>> = {
+  'R14-SERVICIOS-CIERRE': { referencia: REF_RONDAS_14_15, reemplazadaPor: 'R17-SERVICIOS-CIERRE', nota: 'Diego pidió volver a preguntarla una vez validada: R17-SERVICIOS-CIERRE.', respuesta: 'Marcó: al tercero solo se le paga lo recaudado y lo no recaudado se extingue (lo que hace el motor); pidió confirmarlo en la siguiente sesión.' },
+  'R14-MARCA-SEMANAS': { referencia: REF_RONDAS_14_15, respuesta: 'Una sola medida: saldo en mora ÷ cuota total; con 2 o más se activa la recepción del activo y las cuotas vencidas son la parte entera del cociente (D92).' },
+  'R15-COBRANZA-CUOTA': { referencia: REF_RONDAS_14_15, respuesta: 'Una vez por cada cuota, pero también cuando la cuota se paga a tiempo y queda algo pendiente de antes (D91). El efecto sobre quien paga solo la cuota se confirma en R17-ESPIRAL-COBRANZA.' },
+  'R15-COBRANZA-REEMPLAZA': { referencia: REF_RONDAS_14_15, respuesta: 'La reemplaza para siempre: la cobranza de 40.000 deja de existir (D91).' },
+  'R15-COBRANZA-FIN': { referencia: REF_RONDAS_14_15, respuesta: 'Rige permanentemente, para los créditos vivos y los futuros (D91).' },
+  'R15-BASE-360': { referencia: REF_RONDAS_14_15, respuesta: 'Tasa del periodo (1 + EA)^(días/360) − 1 y diaria con 360, en la cuota, la mora, el prorrateo y el prepago (D89).' },
+}
+
+// Respondida por documento (Diego, 19 de noviembre de 2026, "logica para 1ra cuota parcial mejorado.xlsx"): D90.
+const RESPONDIDAS_19_NOV: Record<string, Omit<Respondida, 'fecha'>> = {
+  'R16-PRIMERA-CUOTA-EXCEL': { referencia: 'Documento 19 nov', respuesta: 'Se carga la lógica de su Excel mejorado: primera cuota = cuota fija × días reales / días nominales (primero el interés de los días, el resto a capital) y desde la segunda se recalcula la cuota fija con el saldo y las cuotas restantes; sin capital diferido (D90).' },
+}
+
+export const TODAS: Pregunta[] = [...BASE, ...RONDA_3, ...RONDA_4, ...RONDA_5, ...RONDA_6, ...RONDA_7, ...RONDA_8, ...RONDA_9, ...RONDA_10, ...RONDA_11, ...RONDA_12, ...RONDA_13, ...RONDA_14, ...RONDA_15, ...RONDA_16, ...RONDA_17].map((p) => {
+  if (RESPONDIDAS_19_NOV[p.id]) return { ...p, respondida: { fecha: '19 nov 2026', ...RESPONDIDAS_19_NOV[p.id] } }
+  if (RESPONDIDAS_18_NOV[p.id]) return { ...p, respondida: { fecha: '18 nov 2026', ...RESPONDIDAS_18_NOV[p.id] } }
   if (RESPONDIDAS_RONDA_13[p.id]) return { ...p, respondida: { fecha: '2 nov 2026', ...RESPONDIDAS_RONDA_13[p.id] } }
   if (RESPONDIDAS_RONDA_12[p.id]) return { ...p, respondida: { fecha: '1 nov 2026', ...RESPONDIDAS_RONDA_12[p.id] } }
   if (RESPONDIDAS_RONDA_10_11[p.id]) return { ...p, respondida: { fecha: '31 oct 2026', ...RESPONDIDAS_RONDA_10_11[p.id] } }
