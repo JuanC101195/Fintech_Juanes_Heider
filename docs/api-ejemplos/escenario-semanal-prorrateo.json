@@ -17,7 +17,8 @@
       "aplicado" : true,
       "interesSinProrrateo" : "72686.3829653472446",
       "interesProrrateado" : "51827.9686566020882018915911026311",
-      "diferencia" : "-20858.4143087451563981084088973689"
+      "diferencia" : "-20858.4143087451563981084088973689",
+      "diaPago" : "MARTES"
     }
   },
   "movimientos" : [ {

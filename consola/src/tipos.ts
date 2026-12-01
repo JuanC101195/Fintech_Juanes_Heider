@@ -20,6 +20,8 @@ export interface InfoPeriodicidad {
   diasNominales: number
   unidadCuota: string
   cuotasMaximas: number
+  /** Opciones del menú de día de pago (D94). */
+  diasPago: OpcionDiaPago[]
 }
 
 export type TipoInstruccion =
@@ -82,6 +84,17 @@ export interface Credito {
   primerVencimiento?: string
   /** Tasa EA del crédito (fracción). Sin ella: la usura certificada del mes del desembolso (NEGOCIO con fechas) o la de la línea. */
   tasaEA?: string | null
+  /** Día de pago pactado (D94): LUNES…VIERNES, CINCO_Y_VEINTE o QUINCE_Y_FIN_DE_MES, CINCO. Con `fechaDesembolso` y sin `primerVencimiento` el motor calcula la primera fecha. */
+  diaPago?: DiaPagoCodigo | null
+}
+
+export type DiaPagoCodigo = 'LUNES' | 'MARTES' | 'MIERCOLES' | 'JUEVES' | 'VIERNES' | 'CINCO_Y_VEINTE' | 'QUINCE_Y_FIN_DE_MES' | 'CINCO'
+
+/** Una opción del menú de día de pago del catálogo. */
+export interface OpcionDiaPago {
+  codigo: DiaPagoCodigo
+  nombre: string
+  porDefecto: boolean
 }
 
 /** De dónde sale la `tasaEA` de una simulación; los datos de la usura solo llegan si hay una vigente en la fecha de desembolso. */
@@ -111,6 +124,8 @@ export interface ProrrateoPrimeraCuota {
   interesProrrateado: string
   /** interesProrrateado − interesSinProrrateo. */
   diferencia: string
+  /** Día de pago del calendario: el pactado o el que se deduce de `primerVencimiento`. */
+  diaPago: DiaPagoCodigo
 }
 
 export interface ResumenSimulacion {

@@ -26,9 +26,10 @@ class CalendarioPagosTest {
     }
 
     @Test
-    void semanalRechazaUnaPrimeraFechaQueNoSeaMartes() {
-        assertThatThrownBy(() -> CalendarioPagos.semanal(f("2026-10-15"), f("2026-10-21")))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("martes");
+    void semanalRechazaUnaPrimeraFechaEnFinDeSemana() {
+        // D94: de lunes a viernes; el sábado 24 de octubre no.
+        assertThatThrownBy(() -> CalendarioPagos.semanal(f("2026-10-15"), f("2026-10-24")))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("de lunes a viernes");
     }
 
     @Test
@@ -57,8 +58,9 @@ class CalendarioPagosTest {
 
     @Test
     void quincenalRechazaOtrosDias() {
-        assertThatThrownBy(() -> CalendarioPagos.quincenal(f("2026-11-01"), f("2026-11-15")))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("5 y el 20");
+        // D94: el 15 ya es válido (15 y fin de mes); el 10 no es de ninguna modalidad.
+        assertThatThrownBy(() -> CalendarioPagos.quincenal(f("2026-11-01"), f("2026-11-10")))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("5 y el 20, o el 15 y el último día");
     }
 
     /** R4-MENSUAL-DIA (Diego, ronda 4, 2026-10-21): la mensual vence el día 5, fijo para todos. */

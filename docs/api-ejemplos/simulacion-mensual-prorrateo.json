@@ -22,7 +22,8 @@
       "aplicado" : true,
       "interesSinProrrateo" : "317872.58202876262136",
       "interesProrrateado" : "135700.8287227722095175247692617285",
-      "diferencia" : "-182171.7533059904118424752307382715"
+      "diferencia" : "-182171.7533059904118424752307382715",
+      "diaPago" : "CINCO"
     },
     "origenTasa" : {
       "origen" : "USURA_DEL_MES",
