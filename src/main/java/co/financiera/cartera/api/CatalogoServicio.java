@@ -8,9 +8,11 @@ import static co.financiera.cartera.api.ValidadorCredito.CAMPO_VALOR_MOTO;
 import co.financiera.cartera.api.Dtos.CatalogoResponse;
 import co.financiera.cartera.api.Dtos.ClaveDto;
 import co.financiera.cartera.api.Dtos.LineaDto;
+import co.financiera.cartera.api.Dtos.DiaPagoDto;
 import co.financiera.cartera.api.Dtos.PeriodicidadDto;
 import co.financiera.cartera.api.Dtos.ReglasResponse;
 import co.financiera.cartera.api.PerfilesReglas.Perfil;
+import co.financiera.cartera.nucleo.DiaPago;
 import co.financiera.cartera.nucleo.LineaCredito;
 import co.financiera.cartera.nucleo.Operacion;
 import co.financiera.cartera.nucleo.ParametrosProducto;
@@ -142,7 +144,8 @@ final class CatalogoServicio {
                 .toList();
         List<PeriodicidadDto> pers = Arrays.stream(Periodicidad.values())
                 .map(p -> new PeriodicidadDto(p.name(), p.periodosPorAnio(), p.adjetivo(), POR_CONFIRMAR.contains(p),
-                        p.diasNominales(), p.unidadCuota(), p.cuotasEnMeses(ValidadorCredito.plazoMaximoCatalogo())))
+                        p.diasNominales(), p.unidadCuota(), p.cuotasEnMeses(ValidadorCredito.plazoMaximoCatalogo()),
+                        DiaPago.de(p).stream().map(d -> new DiaPagoDto(d.name(), d.nombre(), d == DiaPago.porDefecto(p))).toList()))
                 .toList();
         Operacion o = Operacion.ejemploExcel();
         ParametrosProducto p = ParametrosProducto.replicaExcel();

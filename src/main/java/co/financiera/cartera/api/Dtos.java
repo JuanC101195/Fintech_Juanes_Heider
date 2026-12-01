@@ -35,7 +35,7 @@ public final class Dtos {
     public record CreditoRequest(String linea, String periodicidad, Integer cuotas, Integer meses, String valorMoto,
             String pagoInicial, String perfilReglas, String matriculaRunt, String soat, String prenda,
             String gpsPlataforma, String gastosComerciales, Integer plazoLimitePeriodos, Boolean cobranzaActiva,
-            String fechaDesembolso, String primerVencimiento, String tasaEA) {
+            String fechaDesembolso, String primerVencimiento, String tasaEA, String diaPago) {
     }
 
     /**
@@ -73,8 +73,16 @@ public final class Dtos {
             List<String> periodicidades) {
     }
 
+    /**
+     * @param diasPago opciones de {@code diaPago} para el menú (D94), en orden; la marcada {@code porDefecto} es la que se
+     *                 usa si el crédito no la dice (martes, 5 y 20, 5)
+     */
     public record PeriodicidadDto(String codigo, int periodosPorAnio, String adjetivo, boolean porConfirmar,
-            int diasNominales, String unidadCuota, int cuotasMaximas) {
+            int diasNominales, String unidadCuota, int cuotasMaximas, List<DiaPagoDto> diasPago) {
+    }
+
+    /** Una opción del menú de día de pago: {@code codigo} va en {@code credito.diaPago}. */
+    public record DiaPagoDto(String codigo, String nombre, boolean porDefecto) {
     }
 
     public record ReglasResponse(Map<String, Map<String, String>> perfiles, List<ClaveDto> claves,
@@ -128,10 +136,11 @@ public final class Dtos {
      * @param interesSinProrrateo   interés de un periodo completo: saldo inicial × tasa del periodo
      * @param interesProrrateado    interés que causó el motor en el periodo 1
      * @param diferencia            interesProrrateado − interesSinProrrateo (negativo si el periodo es corto)
+     * @param diaPago               día de pago del calendario (D94): el del request o el que se deduce de la primera fecha
      */
     public record ProrrateoDto(String fechaDesembolso, String primerVencimiento, int diasPrimerPeriodo,
             int diasNominales, boolean aplicado, String interesSinProrrateo, String interesProrrateado,
-            String diferencia) {
+            String diferencia, String diaPago) {
     }
 
     /**

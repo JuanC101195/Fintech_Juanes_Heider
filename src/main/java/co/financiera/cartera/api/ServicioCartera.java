@@ -231,7 +231,7 @@ public class ServicioCartera {
                 texto(o.soat()), texto(o.prenda()), texto(o.gpsPlataforma()), texto(o.gastosComerciales()),
                 e.parametros().plazoLimitePeriodos(), e.cobranzaActiva(),
                 fechas == null ? null : fechas.desembolso().toString(),
-                fechas == null ? null : fechas.primerVencimiento().toString(), null);
+                fechas == null ? null : fechas.primerVencimiento().toString(), null, null);
         return new CasoResponse(caso.resumen(), perfil.name(), credito, instrucciones, r.resumen(), r.movimientos(),
                 r.asientos());
     }

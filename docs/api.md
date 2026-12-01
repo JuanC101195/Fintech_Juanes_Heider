@@ -157,7 +157,7 @@ curl -X POST localhost:8080/api/v1/simulaciones -H 'Content-Type: application/js
   -d '{"linea":"CPPU","periodicidad":"QUINCENAL","cuotas":48,"meses":null,"valorMoto":"5100000","pagoInicial":"0","perfilReglas":"NEGOCIO"}'
 ```
 
-Request (`CreditoRequest`): se manda `cuotas` **o** `meses` (con meses, cuotas = ROUNDDOWN(meses × periodos por año / 12)). Si llegan los dos deben coincidir. Opcionales: `linea` (CPPU), `periodicidad` (SEMANAL), `valorMoto`, `pagoInicial` (0), `matriculaRunt`, `soat`, `prenda`, `gpsPlataforma`, `gastosComerciales` (los de Inputs), `plazoLimitePeriodos` (horizonte de proyección con saldo pendiente) y `cobranzaActiva` (COB-6: si al crédito se le causan gastos de cobranza; `true` por defecto, como el Excel; en `false` un pago tardío causa mora pero no cobranza) y `fechaDesembolso` + `primerVencimiento` (juntas; ver "Fechas y prorrateo de la primera cuota" abajo) y `tasaEA` (ver "Tasa del crédito" abajo). Con el perfil NEGOCIO el valor diario de la cobranza sale de la clave `cobranzaDiaria`. Sin `plazoLimitePeriodos`, con el perfil NEGOCIO el límite son 24 meses en periodos del crédito (104 semanas, 48 quincenas, 24 meses; R4-PLAZO-LIMITE) y con EXCEL las 120 semanas del Excel convertidas (120 / 55 / 27). Eso vale también para `/escenarios`: con NEGOCIO una instrucción en la semana 110 de un crédito de 104 cuotas da 400, salvo que el request traiga `plazoLimitePeriodos`.
+Request (`CreditoRequest`): se manda `cuotas` **o** `meses` (con meses, cuotas = ROUNDDOWN(meses × periodos por año / 12)). Si llegan los dos deben coincidir. Opcionales: `linea` (CPPU), `periodicidad` (SEMANAL), `valorMoto`, `pagoInicial` (0), `matriculaRunt`, `soat`, `prenda`, `gpsPlataforma`, `gastosComerciales` (los de Inputs), `plazoLimitePeriodos` (horizonte de proyección con saldo pendiente) y `cobranzaActiva` (COB-6: si al crédito se le causan gastos de cobranza; `true` por defecto, como el Excel; en `false` un pago tardío causa mora pero no cobranza) y `fechaDesembolso` + `primerVencimiento` (juntas; ver "Fechas y prorrateo de la primera cuota" abajo), `diaPago` (ver "Día de pago" abajo) y `tasaEA` (ver "Tasa del crédito" abajo). Con el perfil NEGOCIO el valor diario de la cobranza sale de la clave `cobranzaDiaria`. Sin `plazoLimitePeriodos`, con el perfil NEGOCIO el límite son 24 meses en periodos del crédito (104 semanas, 48 quincenas, 24 meses; R4-PLAZO-LIMITE) y con EXCEL las 120 semanas del Excel convertidas (120 / 55 / 27). Eso vale también para `/escenarios`: con NEGOCIO una instrucción en la semana 110 de un crédito de 104 cuotas da 400, salvo que el request traiga `plazoLimitePeriodos`.
 
 ```json
 {"resumen": {"linea": "CPPU", "perfilReglas": "NEGOCIO", "montoFinanciado": "5904400", "tasaEA": "0.8762",
@@ -178,6 +178,24 @@ Al peso da 219.093 / 355.667 / 17.072.015, como [`reglas/planes-ejemplo-periodic
 # 25 meses → 400 PLAZO_MAXIMO
 curl -X POST localhost:8080/api/v1/simulaciones -H 'Content-Type: application/json' -d '{"periodicidad":"MENSUAL","meses":25}'
 ```
+
+#### Día de pago (`diaPago`, D94, 1 dic 2026)
+
+El día en que paga el cliente, para armar el calendario. Las opciones salen de `GET /catalogo` en `periodicidades[].diasPago` (`codigo`, `nombre` para el menú y `porDefecto`):
+
+| Periodicidad | `diaPago` | Vence |
+|---|---|---|
+| SEMANAL | `LUNES`, `MARTES` (por defecto), `MIERCOLES`, `JUEVES`, `VIERNES` | cada semana ese día |
+| QUINCENAL | `CINCO_Y_VEINTE` (por defecto) | el 5 y el 20 de cada mes |
+| QUINCENAL | `QUINCE_Y_FIN_DE_MES` | el 15 y el último día del mes (28, 29, 30 o 31) |
+| MENSUAL | `CINCO` | el 5 de cada mes |
+
+- Con `fechaDesembolso` y `diaPago`, sin `primerVencimiento`, el motor calcula la primera fecha: el primer día de pago después del desembolso (si el desembolso cae ese mismo día, la siguiente). Esa primera cuota se prorratea por sus días.
+- Con `fechaDesembolso`, `primerVencimiento` y `diaPago`, la primera fecha debe caer en ese día (si no, 400 en `primerVencimiento`).
+- Sin `diaPago`, el día sale de `primerVencimiento`, como antes (un martes sigue siendo un crédito de martes).
+- Un `diaPago` de otra periodicidad (por ejemplo `MARTES` en un crédito mensual) es 400 en `diaPago` con `detalle.valoresValidos`.
+- La respuesta lo devuelve en `prorrateoPrimeraCuota.diaPago`, junto con la `primerVencimiento` que usó el motor.
+- No hay festivos (CAL-2): si el día de pago es festivo, la cuota vence igual ese día.
 
 #### Fechas y prorrateo de la primera cuota (P5-PRORRATEO, D48)
 

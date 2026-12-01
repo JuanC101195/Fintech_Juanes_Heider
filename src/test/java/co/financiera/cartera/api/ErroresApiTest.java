@@ -218,7 +218,7 @@ class ErroresApiTest {
     void unaQuincenaQueNoVenceElCincoOElVeinteEsValidacionSobreElPrimerVencimiento() throws Exception {
         Error e = simular(conFechas("QUINCENAL", "\"2026-10-23\"", "\"2026-11-10\""));
         esValidacion(e, "primerVencimiento");
-        assertThat(e.mensaje()).isEqualTo("En un crédito quincenal la cuota vence el 5 y el 20 de cada mes; el 2026-11-10 no es ninguno de los dos");
+        assertThat(e.mensaje()).isEqualTo("En un crédito quincenal la cuota vence el 5 y el 20, o el 15 y el último día de cada mes; el 2026-11-10 no es ninguno");
         // El 5 y el 20 sí son válidos.
         assertThat(mvc.perform(post("/api/v1/simulaciones").contentType(MediaType.APPLICATION_JSON)
                 .content(conFechas("QUINCENAL", "\"2026-10-23\"", "\"2026-11-05\""))).andReturn().getResponse().getStatus())
@@ -230,9 +230,9 @@ class ErroresApiTest {
 
     @Test
     void unaSemanaQueNoVenceUnMartesYUnMesQueNoVenceElCincoSonValidacion() throws Exception {
-        Error semanal = simular(conFechas("SEMANAL", "\"2026-10-23\"", "\"2026-11-04\"")); // miércoles
+        Error semanal = simular(conFechas("SEMANAL", "\"2026-10-23\"", "\"2026-10-31\"")); // sábado
         esValidacion(semanal, "primerVencimiento");
-        assertThat(semanal.mensaje()).startsWith("En un crédito semanal la cuota vence los martes; el 2026-11-04 es ");
+        assertThat(semanal.mensaje()).startsWith("En un crédito semanal la cuota vence un día de lunes a viernes; el 2026-10-31 es ");
         Error mensual = simular(conFechas("MENSUAL", "\"2026-10-23\"", "\"2026-12-06\""));
         esValidacion(mensual, "primerVencimiento");
         assertThat(mensual.mensaje()).isEqualTo("En un crédito mensual la cuota vence el día 5 de cada mes; el 2026-12-06 no lo es");

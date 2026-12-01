@@ -228,12 +228,13 @@ class ProrrateoApiTest {
         }
 
         @Test
-        void losCasosSonSemanalesYElVencimientoDebeSerMartes() throws Exception {
-            mvc.perform(get("/api/v1/casos/1?perfilReglas=NEGOCIO&fechaDesembolso=2026-10-23&primerVencimiento=2026-11-05"))
+        void losCasosSonSemanalesYElVencimientoDebeSerDeLunesAViernes() throws Exception {
+            // D94: cualquier día de lunes a viernes; el sábado 31 de octubre no.
+            mvc.perform(get("/api/v1/casos/1?perfilReglas=NEGOCIO&fechaDesembolso=2026-10-26&primerVencimiento=2026-10-31"))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.codigo").value("VALIDACION"))
                     .andExpect(jsonPath("$.detalle.campo").value("primerVencimiento"))
-                    .andExpect(jsonPath("$.mensaje", containsString("martes")));
+                    .andExpect(jsonPath("$.mensaje", containsString("de lunes a viernes")));
         }
     }
 
@@ -250,15 +251,15 @@ class ProrrateoApiTest {
         }
 
         @Test
-        void semanalFueraDeMartes() throws Exception {
-            error("SEMANAL", "\"fechaDesembolso\":\"2026-10-23\",\"primerVencimiento\":\"2026-11-04\"",
-                    "primerVencimiento", "vence los martes; el 2026-11-04 es miércoles");
+        void semanalEnFinDeSemana() throws Exception {
+            error("SEMANAL", "\"fechaDesembolso\":\"2026-10-23\",\"primerVencimiento\":\"2026-10-25\"",
+                    "primerVencimiento", "de lunes a viernes; el 2026-10-25 es domingo");
         }
 
         @Test
-        void quincenalFueraDel5YEl20() throws Exception {
-            error("QUINCENAL", "\"fechaDesembolso\":\"2026-10-23\",\"primerVencimiento\":\"2026-11-15\"",
-                    "primerVencimiento", "el 5 y el 20");
+        void quincenalFueraDeSusDias() throws Exception {
+            error("QUINCENAL", "\"fechaDesembolso\":\"2026-10-23\",\"primerVencimiento\":\"2026-11-10\"",
+                    "primerVencimiento", "el 5 y el 20, o el 15 y el último día");
         }
 
         @Test

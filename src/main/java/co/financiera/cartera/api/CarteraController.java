@@ -59,7 +59,7 @@ public class CarteraController {
         return servicio.reglas();
     }
 
-    @Operation(summary = "Simular un crédito", description = "Calcula la cuota, los servicios y el plan de pagos completo de un crédito nuevo, pagado al día. Con fechaDesembolso y primerVencimiento (juntas) la primera cuota se prorratea por los días reales.")
+    @Operation(summary = "Simular un crédito", description = "Calcula la cuota, los servicios y el plan de pagos completo de un crédito nuevo, pagado al día. Con fechaDesembolso y primerVencimiento (juntas), o fechaDesembolso y diaPago (las opciones están en el catálogo), la primera cuota se prorratea por los días reales.")
     @PostMapping("/simulaciones")
     public SimulacionResponse simular(@RequestBody CreditoRequest credito) {
         return servicio.simular(credito);

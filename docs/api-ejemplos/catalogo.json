@@ -31,7 +31,28 @@
     "porConfirmar" : false,
     "diasNominales" : 7,
     "unidadCuota" : "cuotas semanales",
-    "cuotasMaximas" : 104
+    "cuotasMaximas" : 104,
+    "diasPago" : [ {
+      "codigo" : "LUNES",
+      "nombre" : "Lunes",
+      "porDefecto" : false
+    }, {
+      "codigo" : "MARTES",
+      "nombre" : "Martes",
+      "porDefecto" : true
+    }, {
+      "codigo" : "MIERCOLES",
+      "nombre" : "Miércoles",
+      "porDefecto" : false
+    }, {
+      "codigo" : "JUEVES",
+      "nombre" : "Jueves",
+      "porDefecto" : false
+    }, {
+      "codigo" : "VIERNES",
+      "nombre" : "Viernes",
+      "porDefecto" : false
+    } ]
   }, {
     "codigo" : "QUINCENAL",
     "periodosPorAnio" : 24,
@@ -39,7 +60,16 @@
     "porConfirmar" : false,
     "diasNominales" : 15,
     "unidadCuota" : "cuotas quincenales",
-    "cuotasMaximas" : 48
+    "cuotasMaximas" : 48,
+    "diasPago" : [ {
+      "codigo" : "CINCO_Y_VEINTE",
+      "nombre" : "El 5 y el 20 de cada mes",
+      "porDefecto" : true
+    }, {
+      "codigo" : "QUINCE_Y_FIN_DE_MES",
+      "nombre" : "El 15 y el último día de cada mes",
+      "porDefecto" : false
+    } ]
   }, {
     "codigo" : "MENSUAL",
     "periodosPorAnio" : 12,
@@ -47,7 +77,12 @@
     "porConfirmar" : false,
     "diasNominales" : 30,
     "unidadCuota" : "cuotas mensuales",
-    "cuotasMaximas" : 24
+    "cuotasMaximas" : 24,
+    "diasPago" : [ {
+      "codigo" : "CINCO",
+      "nombre" : "El 5 de cada mes",
+      "porDefecto" : true
+    } ]
   } ],
   "tiposInstruccion" : [ "PAGO_CONTRACTUAL", "PAGO_PARCIAL", "PAGO_VALOR", "SIN_PAGO", "ABONO_EXTRA", "PREPAGO_TOTAL", "USURA_VIGENTE", "CAMBIO_TASA", "PAGO_AL_DIA", "CIERRE_POR_RECUPERACION" ],
   "modalidadesAbono" : [ "MENOR_PLAZO", "MENOR_CUOTA" ],

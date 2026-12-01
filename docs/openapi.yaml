@@ -357,7 +357,8 @@ paths:
     post:
       description: "Calcula la cuota, los servicios y el plan de pagos completo de\
         \ un crédito nuevo, pagado al día. Con fechaDesembolso y primerVencimiento\
-        \ (juntas) la primera cuota se prorratea por los días reales."
+        \ (juntas), o fechaDesembolso y diaPago (las opciones están en el catálogo),\
+        \ la primera cuota se prorratea por los días reales."
       operationId: simular
       requestBody:
         content:
@@ -527,6 +528,8 @@ components:
         cuotas:
           type: integer
           format: int32
+        diaPago:
+          type: string
         fechaDesembolso:
           type: string
         gastosComerciales:
@@ -574,6 +577,15 @@ components:
           $ref: "#/components/schemas/ServiciosDto"
         total:
           type: string
+    DiaPagoDto:
+      type: object
+      properties:
+        codigo:
+          type: string
+        nombre:
+          type: string
+        porDefecto:
+          type: boolean
     EjecucionResponse:
       type: object
       properties:
@@ -826,6 +838,10 @@ components:
         diasNominales:
           type: integer
           format: int32
+        diasPago:
+          type: array
+          items:
+            $ref: "#/components/schemas/DiaPagoDto"
         periodosPorAnio:
           type: integer
           format: int32
@@ -838,6 +854,8 @@ components:
       properties:
         aplicado:
           type: boolean
+        diaPago:
+          type: string
         diasNominales:
           type: integer
           format: int32

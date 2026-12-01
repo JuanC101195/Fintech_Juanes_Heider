@@ -45,7 +45,7 @@ const OPCIONALES_JUNTOS = ['seguroTodoRiesgo', 'ivaSeguroTodoRiesgo']
 
 const PRORRATEO: Record<keyof ProrrateoPrimeraCuota, Forma> = {
   fechaDesembolso: 'fecha', primerVencimiento: 'fecha', diasPrimerPeriodo: 'entero', diasNominales: 'entero', aplicado: 'booleano',
-  interesSinProrrateo: 'dinero', interesProrrateado: 'dinero', diferencia: 'dinero',
+  interesSinProrrateo: 'dinero', interesProrrateado: 'dinero', diferencia: 'dinero', diaPago: 'texto',
 }
 
 const raiz = path.resolve(__dirname, '..', '..')
@@ -129,7 +129,7 @@ describe('catálogo y simulación reales contra los tipos', () => {
     expect(c.modalidadesAbono).toEqual(['MENOR_PLAZO', 'MENOR_CUOTA'])
     expect(c.modalidadesCambioTasa).toEqual(['MISMA_FECHA_FINAL', 'MISMA_CUOTA'])
     expect(c.perfilesReglas).toEqual(['EXCEL', 'NEGOCIO'])
-    expect(Object.keys(c.periodicidades[0]).sort()).toEqual(['adjetivo', 'codigo', 'cuotasMaximas', 'diasNominales', 'periodosPorAnio', 'porConfirmar', 'unidadCuota'])
+    expect(Object.keys(c.periodicidades[0]).sort()).toEqual(['adjetivo', 'codigo', 'cuotasMaximas', 'diasNominales', 'diasPago', 'periodosPorAnio', 'porConfirmar', 'unidadCuota'])
   })
 
   it('cada fila del plan tiene los campos de FilaPlan', () => {
@@ -141,7 +141,7 @@ describe('catálogo y simulación reales contra los tipos', () => {
 
 /** Claves exactas de cada objeto del contrato (los Record obligan a declarar todas las claves del tipo de tipos.ts). */
 const CLAVES_LINEA: Record<keyof Linea, true> = { codigo: true, nombre: true, tasaEA: true, plazoMaximoMeses: true, periodicidades: true }
-const CLAVES_PERIODICIDAD: Record<keyof InfoPeriodicidad, true> = { codigo: true, periodosPorAnio: true, adjetivo: true, porConfirmar: true, diasNominales: true, unidadCuota: true, cuotasMaximas: true }
+const CLAVES_PERIODICIDAD: Record<keyof InfoPeriodicidad, true> = { codigo: true, periodosPorAnio: true, adjetivo: true, porConfirmar: true, diasNominales: true, unidadCuota: true, cuotasMaximas: true, diasPago: true }
 const CLAVES_RESUMEN_SIMULACION: Record<Exclude<keyof ResumenSimulacion, 'prorrateoPrimeraCuota'>, true> = {
   linea: true, perfilReglas: true, serviciosPorCuota: true, montoFinanciado: true, tasaEA: true, tasaPeriodo: true, cuotas: true,
   cuotaFinanciera: true, cuotaTotal: true, totalPagado: true, totalIntereses: true, totalServicios: true, periodicidad: true, porConfirmar: true, origenTasa: true,
@@ -154,7 +154,7 @@ const CLAVES_CASO_RESUMEN: Record<keyof CasoResumen, true> = { numero: true, nom
 // Las que el API omite cuando no aplican (@JsonInclude NON_NULL) son opcionales en el tipo; el ejemplo trae un subconjunto.
 const CLAVES_CREDITO: Record<keyof Credito, true> = {
   linea: true, periodicidad: true, cuotas: true, meses: true, valorMoto: true, pagoInicial: true, perfilReglas: true, matriculaRunt: true, soat: true,
-  prenda: true, gpsPlataforma: true, gastosComerciales: true, plazoLimitePeriodos: true, cobranzaActiva: true, fechaDesembolso: true, primerVencimiento: true, tasaEA: true,
+  prenda: true, gpsPlataforma: true, gastosComerciales: true, plazoLimitePeriodos: true, cobranzaActiva: true, fechaDesembolso: true, primerVencimiento: true, tasaEA: true, diaPago: true,
 }
 
 const claves = (o: unknown) => Object.keys(o as object).sort()
