@@ -36,6 +36,24 @@ jobs:
           distribution: temurin
           cache: maven
 
+      # Maven del wrapper en caché y con reintentos: una caída momentánea de repo.maven.apache.org
+      # ("wget: Failed to fetch ... apache-maven-*.zip") no tumba el job.
+      - name: Maven del wrapper (caché)
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+
+      - name: Maven del wrapper (descarga con reintentos)
+        run: |
+          chmod +x mvnw
+          for i in 1 2 3 4; do
+            ./mvnw -v -q > /dev/null && exit 0
+            echo "Intento $i de descargar Maven falló; reintento en $((i * 15)) s"
+            sleep $((i * 15))
+          done
+          exit 1
+
       - name: Pruebas del motor con cobertura
         run: chmod +x mvnw && ./mvnw -B --no-transfer-progress verify
 
@@ -143,6 +161,24 @@ jobs:
           java-version: '21'
           distribution: temurin
           cache: maven
+
+      # Maven del wrapper en caché y con reintentos: una caída momentánea de repo.maven.apache.org
+      # ("wget: Failed to fetch ... apache-maven-*.zip") no tumba el job.
+      - name: Maven del wrapper (caché)
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+
+      - name: Maven del wrapper (descarga con reintentos)
+        run: |
+          chmod +x mvnw
+          for i in 1 2 3 4; do
+            ./mvnw -v -q > /dev/null && exit 0
+            echo "Intento $i de descargar Maven falló; reintento en $((i * 15)) s"
+            sleep $((i * 15))
+          done
+          exit 1
 
       - name: Node 22
         uses: actions/setup-node@v4
