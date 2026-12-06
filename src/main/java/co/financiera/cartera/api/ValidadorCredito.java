@@ -133,4 +133,26 @@ final class ValidadorCredito {
                 Decimales.dinero(c.gastosComerciales(), "gastosComerciales", base.gastosComerciales(), false),
                 Decimales.dinero(c.pagoInicial(), "pagoInicial", Calc.CERO, false));
     }
+
+    /**
+     * Salario mínimo mensual vigente en 2026 (decreto de diciembre de 2025). Hay que actualizarlo cada enero junto con la
+     * tabla de usura; verificar contra el decreto oficial antes de desplegar.
+     */
+    static final java.math.BigDecimal SMMLV = Calc.bd("1750905");
+    /** Reunión 2-dic-2026 (Carlos Pareja): el crédito popular productivo urbano solo aplica a desembolsos menores a 6 SMMLV. */
+    static final int TOPE_CREDITO_POPULAR_SMMLV = 6;
+
+    /**
+     * Con NEGOCIO el CPPU solo se origina por debajo de 6 SMMLV (Decreto 455/2023, auditoría 2-dic: crítico 3); por encima
+     * la modalidad correcta es otra, con otra usura. El destino productivo y urbano lo documenta el contrato (no lo valida
+     * el motor).
+     */
+    static void topeCreditoPopular(LineaCredito linea, boolean negocio, Operacion o) {
+        java.math.BigDecimal tope = Calc.multiplicar(SMMLV, Calc.bd(TOPE_CREDITO_POPULAR_SMMLV));
+        if (negocio && linea == LineaCredito.CPPU && o.montoFinanciado().compareTo(tope) >= 0) {
+            throw ApiException.datoInvalido("El crédito popular productivo urbano solo aplica a desembolsos menores a "
+                    + TOPE_CREDITO_POPULAR_SMMLV + " SMMLV (" + tope.toPlainString() + "); el monto financiado es "
+                    + o.montoFinanciado().toPlainString() + ". Use otra línea de crédito.", CAMPO_VALOR_MOTO);
+        }
+    }
 }

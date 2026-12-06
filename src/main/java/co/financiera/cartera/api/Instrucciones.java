@@ -60,7 +60,7 @@ final class Instrucciones {
             case SIN_PAGO -> new SinPago(d.causaMoraYServicios() == null || d.causaMoraYServicios());
             case ABONO_EXTRA -> new AbonoExtra(positivo(Decimales.obligatorio(d.valor(), CAMPO_VALOR), CAMPO_VALOR,
                     "El valor del abono extraordinario debe ser positivo"),
-                    Enumeraciones.leer(ModalidadAbono.class, d.modalidad(), ModalidadAbono.POR_DEFECTO, "modalidad"));
+                    Enumeraciones.leer(ModalidadAbono.class, modalidadElegida(d.modalidad()), ModalidadAbono.POR_DEFECTO, "modalidad"));
             case PREPAGO_TOTAL -> new PrepagoTotal(diasDesde(d.diasDesdeUltimaCuota()));
             case USURA_VIGENTE -> new UsuraVigente(positivo(Decimales.obligatorio(d.usuraEA(), "usuraEA"), "usuraEA",
                     "La usura debe ser positiva"));
@@ -211,5 +211,17 @@ final class Instrucciones {
             return new InstruccionDto(periodo, tipo.name(), diasAtraso, fraccion, valor, causaMora, modalidad, diasDesde,
                     usura, nuevaTasa, tipoRecuperacion, valorMoto, costoRecuperacion);
         }
+    }
+
+    /**
+     * Reunión 2-dic-2026 (Carlos Pareja): el cliente elige siempre si el abono extra baja el plazo o la cuota; el API ya no
+     * asume MENOR_PLAZO cuando falta.
+     */
+    private static String modalidadElegida(String modalidad) {
+        if (modalidad == null || modalidad.isBlank()) {
+            throw ApiException.datoInvalido("El cliente debe elegir qué baja con el abono extra: MENOR_PLAZO o MENOR_CUOTA",
+                    "modalidad");
+        }
+        return modalidad;
     }
 }

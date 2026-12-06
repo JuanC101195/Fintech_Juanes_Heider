@@ -252,8 +252,8 @@ La tasa EA con que se origina el crédito y `resumen.origenTasa.origen`:
 | Caso | Tasa | `origen` |
 |---|---|---|
 | El request trae `tasaEA` (fracción, `"0.8744"`) | esa | `SOLICITUD` |
-| Sin `tasaEA`, perfil NEGOCIO, con fechas, mes cargado | usura certificada vigente en `fechaDesembolso` (noviembre 2026: `0.8844`, resolución 1707) | `USURA_DEL_MES` |
-| Igual, pero el mes aún no está en la tabla | la última usura cargada, con aviso en `porConfirmar` | `ULTIMA_USURA_CONOCIDA` |
+| Sin `tasaEA`, perfil NEGOCIO, con fechas, mes cargado | usura certificada vigente en `fechaDesembolso` **menos el margen de NEGOCIO de 1 punto** (noviembre 2026: usura `0.8844`, resolución 1707 → tasa `0.8744`; `origenTasa.usuraEA` sigue mostrando la usura) | `USURA_DEL_MES` |
+| Igual, pero el mes aún no está en la tabla | la última usura cargada menos el mismo punto, con aviso en `porConfirmar` | `ULTIMA_USURA_CONOCIDA` |
 | Sin `tasaEA` y sin fechas, o perfil EXCEL, o fecha anterior a la tabla | la de la línea del catálogo (CPPU `0.8762`) | `LINEA` |
 
 - Con `fechaDesembolso`, una `tasaEA` mayor que la usura certificada de ese mes responde 400 `VALIDACION` con `detalle: {campo: "tasaEA", usuraEA, resolucion}`.
@@ -451,3 +451,10 @@ Complementa la sección anterior (P7) y alinea `nube/src/contrato.js` con el con
   - *Base migrada sin fila en la vista para la sede* (sin corrida terminada): se filtra solo por `sede` y la respuesta no trae `runId`.
   - Cualquier otro error al resolver la corrida responde `500 {"error":"interno"}`.
 - **Pruebas**: `cd nube && npm test` (consultas simuladas) y `npm run test:pg` (`nube/pruebas-pg/prueba-pg.test.js`, contra un PostgreSQL 16 real en un contenedor Docker local `pg-p10`, puerto 55433, que aplica `db/001`, `002` y `003`, carga el contrato `1428` en dos sedes y dos corridas por sede, y compara además la base sin migrar con el `contrato.js` anterior).
+
+## Cambios de la reunión del 2-dic-2026 (versión `negocio-2026-12-06`, D95 a D101)
+
+- `ABONO_EXTRA`: `modalidad` (`MENOR_PLAZO` o `MENOR_CUOTA`) es **obligatoria**; sin ella el API responde 400 con `detalle.campo = "modalidad"` (el cliente elige, el API ya no asume menor plazo).
+- `/simulaciones` con NEGOCIO y línea `CPPU`: se rechaza (400, `detalle.campo = "valorMoto"`) un monto financiado de 6 SMMLV o más (10.505.430 con el salario mínimo de 2026). El destino productivo y urbano lo documenta el contrato.
+- La tasa por defecto es la usura menos 1 punto (antes, la usura exacta). El plan de pagos se calcula con base de 365 días (antes 360).
+- La cobranza de 25.000 vuelve a causarse solo cuando la cuota del periodo no se paga a tiempo (`CUOTA_DEL_PERIODO`): pagar la cuota a tiempo con algo pendiente de antes ya no causa otro cargo.

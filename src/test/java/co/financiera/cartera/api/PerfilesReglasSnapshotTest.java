@@ -90,8 +90,8 @@ class PerfilesReglasSnapshotTest {
             "alcanceProrrateoPrimeraCuota=CUOTA_PROPORCIONAL_RECALCULADA",
             // D88 (temporal) y D89, instrucciones de Diego del 2026-11-05 (ADR 0009).
             "cobranzaPorCuotaAtrasada=25000",
-            "baseDiasAnio=360",
-            "alcanceCobranzaPorCuota=CON_PENDIENTES",
+            "baseDiasAnio=365",
+            "alcanceCobranzaPorCuota=CUOTA_DEL_PERIODO",
             "contadorVencidasPorCociente=true");
 
     /** clave=valor en el orden de los componentes del record; BigDecimal con su escala (toPlainString). */

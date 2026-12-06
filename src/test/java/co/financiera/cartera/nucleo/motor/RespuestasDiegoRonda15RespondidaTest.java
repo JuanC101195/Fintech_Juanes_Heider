@@ -43,12 +43,18 @@ class RespuestasDiegoRonda15RespondidaTest {
 
         @Test
         void negocioCobraTambienCuandoLaCuotaSePagaATiempoYQuedaPendienteDeAntes() {
-            assertThat(negocio().alcanceCobranzaPorCuota()).isEqualTo(AlcanceCobranzaPorCuota.CON_PENDIENTES);
-            // Semana 2 sin pago; la 3 paga solo su cuota a tiempo: lo de la 2 sigue pendiente, así que la 3 también causa.
+            // Reunión 2-dic-2026 (Carlos Pareja): se rompe la espiral de cobranza; NEGOCIO vuelve a CUOTA_DEL_PERIODO y
+            // esta lectura de D91 solo queda disponible al pedirla explícitamente.
+            assertThat(negocio().alcanceCobranzaPorCuota()).isEqualTo(AlcanceCobranzaPorCuota.CUOTA_DEL_PERIODO);
+            // Semana 2 sin pago; la 3 paga solo su cuota a tiempo: lo de la 2 sigue pendiente; con D91 la 3 también causa.
             List<Movimiento> m = motor.ejecutar(conOperacionDelExcel().en(2, new SinPago(true))
-                    .en(3, new PagoContractual(0)).conReglas(negocio()));
+                    .en(3, new PagoContractual(0))
+                    .conReglas(negocio().conAlcanceCobranzaPorCuota(AlcanceCobranzaPorCuota.CON_PENDIENTES)));
             assertThat(fila(m, 2).cobranzaCausada()).isEqualByComparingTo(CARGO);
             assertThat(fila(m, 3).cobranzaCausada()).isEqualByComparingTo(CARGO);
+            List<Movimiento> vigente = motor.ejecutar(conOperacionDelExcel().en(2, new SinPago(true))
+                    .en(3, new PagoContractual(0)).conReglas(negocio()));
+            assertThat(fila(vigente, 3).cobranzaCausada()).isZero();
         }
 
         @Test
@@ -64,12 +70,14 @@ class RespuestasDiegoRonda15RespondidaTest {
         void siElPagoCubreLoPendienteYLaCuotaNoCausaYUnaSolaVezPorPeriodo() {
             // La 3 paga 1.000.000 (más que lo pendiente de la 2 + su cuota): al día, sin cargo.
             List<Movimiento> m = motor.ejecutar(conOperacionDelExcel().en(2, new SinPago(true))
-                    .en(3, new PagoValor(bd(1_000_000), 0)).conReglas(negocio()));
+                    .en(3, new PagoValor(bd(1_000_000), 0))
+                    .conReglas(negocio().conAlcanceCobranzaPorCuota(AlcanceCobranzaPorCuota.CON_PENDIENTES)));
             assertThat(fila(m, 3).cobranzaCausada()).isZero();
             assertThat(fila(m, 3).estado()).isEqualTo(EstadoCredito.VIGENTE_AL_DIA);
             // Pago tarde y además con pendiente de antes: un solo cargo en el periodo.
             List<Movimiento> t = motor.ejecutar(conOperacionDelExcel().en(2, new SinPago(true))
-                    .en(3, new PagoContractual(3)).conReglas(negocio()));
+                    .en(3, new PagoContractual(3))
+                    .conReglas(negocio().conAlcanceCobranzaPorCuota(AlcanceCobranzaPorCuota.CON_PENDIENTES)));
             assertThat(fila(t, 3).cobranzaCausada()).isEqualByComparingTo(CARGO);
         }
 

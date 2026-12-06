@@ -19,7 +19,7 @@ import org.springframework.http.HttpStatus;
  *   <li>{@code SOLICITUD}: la {@code tasaEA} del request. Con {@code fechaDesembolso} no puede superar la usura
  *       certificada de ese mes.</li>
  *   <li>{@code USURA_DEL_MES}: sin {@code tasaEA}, con fechas y si se pide, la usura certificada vigente en la fecha de
- *       desembolso (88,44 % en noviembre de 2026 para CPPU).</li>
+ *       desembolso (88,44 % en noviembre de 2026 para CPPU) menos el margen de NEGOCIO (1 punto: 87,44 %).</li>
  *   <li>{@code ULTIMA_USURA_CONOCIDA}: la fecha es posterior al último mes cargado (falta actualizar la tabla); se usa
  *       el último mes y se avisa en {@code porConfirmar}.</li>
  *   <li>{@code LINEA}: la tasa del catálogo de la línea (la de siempre: sin fechas, perfil EXCEL o escenarios).</li>
@@ -47,8 +47,12 @@ final class TasaCredito {
      * @param usarUsuraPorDefecto si, sin {@code tasaEA}, se toma la usura del mes del desembolso (simulaciones con
      *                            perfil NEGOCIO); si no, la de la línea
      * @param desembolso          fecha de desembolso del request, o {@code null} si no trae fechas
+     * @param margenUsura         puntos porcentuales que se restan a la usura cuando el motor la elige (reunión 2-dic-2026:
+     *                            «restar un punto a la usura traída por la API»); no toca la tasaEA que manda el request
      */
-    static Resuelta resolver(CreditoRequest c, LineaCredito linea, LocalDate desembolso, boolean usarUsuraPorDefecto) {
+    static Resuelta resolver(CreditoRequest c, LineaCredito linea, LocalDate desembolso, boolean usarUsuraPorDefecto,
+            BigDecimal margenUsura) {
+        BigDecimal margen = margenUsura == null ? BigDecimal.ZERO : margenUsura.movePointLeft(2);
         Optional<Vigencia> vigente = desembolso == null ? Optional.empty() : TABLA.vigenteEn(linea, desembolso);
         if (c.tasaEA() != null) {
             BigDecimal tasa = Decimales.tasa(c.tasaEA(), CAMPO_TASA);
@@ -66,12 +70,12 @@ final class TasaCredito {
             return new Resuelta(linea.tasaEA(), origen(LINEA, null), Optional.empty());
         }
         if (vigente.isPresent()) {
-            return new Resuelta(vigente.get().usura(), origen(USURA_DEL_MES, vigente.get()), Optional.empty());
+            return new Resuelta(vigente.get().usura().subtract(margen), origen(USURA_DEL_MES, vigente.get()), Optional.empty());
         }
         Optional<Vigencia> ultima = TABLA.ultima(linea).filter(v -> desembolso.isAfter(v.hasta()));
         if (ultima.isPresent()) {
             Vigencia v = ultima.get();
-            return new Resuelta(v.usura(), origen(ULTIMA_USURA_CONOCIDA, v), Optional.of("tasaEA: la usura certificada de "
+            return new Resuelta(v.usura().subtract(margen), origen(ULTIMA_USURA_CONOCIDA, v), Optional.of("tasaEA: la usura certificada de "
                     + desembolso.getYear() + "-" + String.format("%02d", desembolso.getMonthValue())
                     + " aún no está cargada en el motor; se usó la última conocida (" + texto(v.usura()) + ", vigente de "
                     + v.desde() + " a " + v.hasta() + "). Mande tasaEA para fijarla"));

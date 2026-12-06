@@ -66,7 +66,7 @@ class TasaCreditoApiTest {
     @Test
     void conNegocioYFechasUsaLaUsuraDelMesDelDesembolso() throws Exception {
         JsonNode r = simular(credito("NEGOCIO", NOVIEMBRE));
-        assertThat(tasa(r)).isEqualByComparingTo("0.8844");
+        assertThat(tasa(r)).isEqualByComparingTo("0.8744");
         JsonNode o = r.get(ORIGEN);
         assertThat(o.get("origen").asString()).isEqualTo("USURA_DEL_MES");
         assertThat(o.get("usuraEA").asString()).isEqualTo("0.8844");
@@ -117,7 +117,9 @@ class TasaCreditoApiTest {
         // Un desembolso muy posterior a la tabla (jueves 2099-12-03 → martes 2099-12-08).
         JsonNode r = simular(credito("NEGOCIO", "\"fechaDesembolso\":\"2099-12-03\",\"primerVencimiento\":\"2099-12-08\""));
         assertThat(r.get(ORIGEN).get("origen").asString()).isEqualTo("ULTIMA_USURA_CONOCIDA");
-        assertThat(r.get(TASA).asString()).isEqualTo(r.get(ORIGEN).get("usuraEA").asString());
+        // Reunión 2-dic-2026: la tasa es la usura menos 1 punto (margen de seguridad de NEGOCIO).
+        assertThat(tasa(r)).isEqualByComparingTo(new java.math.BigDecimal(r.get(ORIGEN).get("usuraEA").asString())
+                .subtract(new java.math.BigDecimal("0.01")));
         assertThat(r.get("porConfirmar").toString()).contains("aún no está cargada");
     }
 
