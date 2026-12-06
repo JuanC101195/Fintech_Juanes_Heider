@@ -288,7 +288,7 @@ Preguntas para Carlos tras la reunión del 2 de diciembre y la auditoría legal.
 
 | ID | Pregunta | Estado | Fuente y supuesto |
 |---|---|---|---|
-| R18-COBRANZA-DESDE-CUANDO | Cobranza de 25.000: ¿desde qué atraso se puede cobrar y qué gestión hay detrás? | Abierta | Pregunta R18-COBRANZA-DESDE-CUANDO (ronda 18, 6 dic 2026). Supuesto del motor: desde el primer periodo sin pago completo. |
+| R18-COBRANZA-DESDE-CUANDO | Cobranza de 25.000: ¿se cobra el día del vencimiento o desde el primer día de mora? | Abierta | Pregunta R18-COBRANZA-DESDE-CUANDO (ronda 18, 6 dic 2026). Carlos dijo «mínimo 1 día de mora» (D98); el motor la causa en la fila del vencimiento. Va de la mano de R18-MORA-INICIO. |
 | R18-MORA-INICIO | Mora desde el día 1: ¿en qué fila del cronograma debe verse? | Abierta | Pregunta R18-MORA-INICIO (ronda 18, 6 dic 2026). Supuesto del motor: mora desde el día siguiente, visible en el periodo siguiente (D100, probado). |
 | R18-ACELERACION | Cláusula aceleratoria: ¿cuándo se da por vencido todo el plazo? | Abierta | Pregunta R18-ACELERACION (ronda 18, 6 dic 2026). Hoy sin cláusula (D100). |
 | R18-RETOMA-FASECOLDA | Retoma a Fasecolda × 65 %: si la moto vale más que la deuda, ¿qué se hace con el excedente? | Abierta | Pregunta R18-RETOMA-FASECOLDA (ronda 18, 6 dic 2026). Valor ya decidido en R4-PERITO; falta el excedente y el campo Fasecolda (D100). |
