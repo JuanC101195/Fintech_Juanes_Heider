@@ -20,7 +20,7 @@ describe('preguntas', () => {
     expect(RESPONDIDAS.length + PREGUNTAS.length).toBe(TODAS.length)
     expect(RESPONDIDAS.map((p) => p.id)).toEqual(expect.arrayContaining(['P1', 'P7', 'A1', 'A2', 'C4', 'PTOPE', 'S3', 'X4']))
     for (const p of PREGUNTAS) expect(p.respondida, p.id).toBeUndefined()
-    for (const p of RESPONDIDAS) expect(p.respondida!.referencia, p.id).toMatch(/^(P-\d{2}|Excel|Respuestas 20 oct|Ronda 3|Ronda 4|Ronda 5|Ronda 6|Ronda 7|Ronda 8|Ronda 9|Rondas 10 y 11|Ronda 12|Ronda 13|Rondas 14 y 15|Documento 19 nov|Documento 22 oct)/)
+    for (const p of RESPONDIDAS) expect(p.respondida!.referencia, p.id).toMatch(/^(P-\d{2}|Excel|Respuestas 20 oct|Ronda 3|Ronda 4|Ronda 5|Ronda 6|Ronda 7|Ronda 8|Ronda 9|Rondas 10 y 11|Ronda 12|Ronda 13|Rondas 14 y 15|Reunión 2 dic|Documento 19 nov|Documento 22 oct)/)
     for (const b of BLOQUES_ABIERTOS) expect(PREGUNTAS.some((p) => p.bloque === b), b).toBe(true)
     expect(BLOQUES_ABIERTOS.every((b) => (BLOQUES as readonly string[]).includes(b))).toBe(true)
   })
@@ -90,7 +90,7 @@ describe('preguntas', () => {
     expect(TODAS.find((p) => p.id === 'R10-PERIODO-ATRASADO')!.respondida!.nota).toBeUndefined()
     expect(TODAS.find((p) => p.id === 'R11-SEGUROS-TRAS-SUSPENSION')!.respondida!.nota).toBeUndefined()
 
-    expect(PREGUNTAS.map((p) => p.id).sort()).toEqual(['R17-ESPIRAL-COBRANZA', 'R17-PAGO-PERIODO', 'R17-SERVICIOS-CIERRE', 'R17-VARIOS-PAGOS-PERIODO'])
+    expect(PREGUNTAS.map((p) => p.id).sort()).toEqual(['R17-PAGO-PERIODO', 'R17-SERVICIOS-CIERRE', 'R17-VARIOS-PAGOS-PERIODO', 'R18-ACELERACION', 'R18-CARTERA-PERDIDA', 'R18-COBRANZA-DESDE-CUANDO', 'R18-EXCEDENTE-ULTIMA-CUOTA', 'R18-FONDO-USURA', 'R18-IVA-COBRANZA', 'R18-MORA-INICIO', 'R18-RETOMA-FASECOLDA', 'R18-SERVICIOS-TRAS-PLAZO', 'R18-SMMLV'])
     for (const p of PREGUNTAS) expect(p.opciones.filter((o) => o.codigo !== CODIGO_PENDIENTE).length, p.id).toBeGreaterThanOrEqual(2)
   })
 
@@ -109,6 +109,22 @@ describe('preguntas', () => {
     expect(q('R16-PRIMERA-CUOTA-EXCEL').respondida!.fecha).toBe('19 nov 2026')
     // Aún no tienen clave de motor: ninguna opción produce ajustes.
     for (const p of TODAS.filter((x) => x.id.startsWith('R17-'))) expect(p.opciones.every((o) => !o.ajustes), p.id).toBe(true)
+  })
+
+  it('la ronda 18 (reunión del 2 de diciembre) deja abiertas 10 preguntas para Carlos y cierra la espiral de la cobranza', () => {
+    const q = (id: string) => TODAS.find((p) => p.id === id)!
+    const cod = (id: string) => q(id).opciones.map((o) => o.codigo).filter((c) => c !== CODIGO_PENDIENTE)
+    expect(TODAS.filter((x) => x.id.startsWith('R18-'))).toHaveLength(10)
+    // La espiral quedó resuelta en la reunión (D98) y la pregunta de seguimiento la reemplaza.
+    expect(q('R17-ESPIRAL-COBRANZA').respondida!.fecha).toBe('2 dic 2026')
+    expect(q('R17-ESPIRAL-COBRANZA').respondida!.reemplazadaPor).toBe('R18-COBRANZA-DESDE-CUANDO')
+    expect(cod('R18-COBRANZA-DESDE-CUANDO')).toEqual(['desde-primer-atraso', 'desde-segundo-atraso', 'con-gestion-registrada', 'otro'])
+    expect(cod('R18-MORA-INICIO')).toEqual(['periodo-siguiente', 'misma-fila', 'con-gracia', 'otro'])
+    expect(cod('R18-IVA-COBRANZA')).toEqual(['sin-iva', 'iva-adicional', 'iva-incluido', 'otro'])
+    expect(q('R18-EXCEDENTE-ULTIMA-CUOTA').contexto).toContain('8.313.054')
+    expect(q('R18-SMMLV').contexto).toContain('1.750.905')
+    // Ninguna produce ajustes todavía: la respuesta decide qué se implementa.
+    for (const p of TODAS.filter((x) => x.id.startsWith('R18-'))) expect(p.opciones.every((o) => !o.ajustes), p.id).toBe(true)
   })
 
   it('la ronda 11 pregunta los seguros tras la suspensión, la base del 0,3 %, su periodización y la contabilidad del seguro y el IVA', () => {
@@ -266,7 +282,7 @@ describe('preguntas', () => {
 
   it('las reemplazadas apuntan a una pregunta que existe y las que esperan un documento no se vuelven a preguntar', () => {
     const reemplazadas = RESPONDIDAS.filter((p) => p.respondida!.reemplazadaPor)
-    expect(reemplazadas.map((p) => p.id).sort()).toEqual(['A3', 'C5', 'CON-4', 'P5-LIMITE-DESDE', 'PPER-1', 'R11-CONTABILIDAD-SEGURO-IVA', 'R13-SERVICIOS-CIERRE-ASIENTO', 'R14-SERVICIOS-CIERRE', 'R2', 'R4-CASO13', 'R6-COBRANZA-ACTIVA', 'R6-RECUP-VS-CASO11', 'REC-6', 'ROL-1', 'T5', 'USU-3', 'USU-8'])
+    expect(reemplazadas.map((p) => p.id).sort()).toEqual(['A3', 'C5', 'CON-4', 'P5-LIMITE-DESDE', 'PPER-1', 'R11-CONTABILIDAD-SEGURO-IVA', 'R13-SERVICIOS-CIERRE-ASIENTO', 'R14-SERVICIOS-CIERRE', 'R17-ESPIRAL-COBRANZA', 'R2', 'R4-CASO13', 'R6-COBRANZA-ACTIVA', 'R6-RECUP-VS-CASO11', 'REC-6', 'ROL-1', 'T5', 'USU-3', 'USU-8'])
     for (const p of reemplazadas) expect(TODAS.map((x) => x.id), p.id).toContain(p.respondida!.reemplazadaPor)
     for (const id of ['COB-1', 'COB-2', 'COB-3', 'PPER-8', 'CON-1']) {
       expect(RESPONDIDAS.find((p) => p.id === id)!.respondida!.nota, id).toMatch(/^Pendiente: /)
