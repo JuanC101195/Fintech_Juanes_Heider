@@ -206,8 +206,9 @@ class RespuestasDiegoRonda15Test {
         private static final BigDecimal MONTO_EJEMPLO = bd(5_533_760);
 
         @Test
-        void negocioUsaBase360YElExcel365() {
-            assertThat(negocio().baseDiasAnio()).isEqualTo(360);
+        // Reunión 2-dic-2026: la base vuelve a 365 en NEGOCIO (la 360 de D89 hacía pasar la usura a la semanal).
+        void negocioUsaBase365YElExcel365() {
+            assertThat(negocio().baseDiasAnio()).isEqualTo(365);
             assertThat(ReglasNegocio.EXCEL.baseDiasAnio()).isEqualTo(365);
             assertThat(Tasas.de(P, 365)).isEqualTo(Tasas.de(P));
         }
@@ -236,9 +237,9 @@ class RespuestasDiegoRonda15Test {
             assertThat(despues).isCloseTo(new BigDecimal("100972.38"), within(CENTAVO));
             // En el motor con NEGOCIO (redondeo al peso) la cuota total pasa de 168.305 a 168.871.
             List<Movimiento> m = motor.ejecutar(conOperacionDelExcel().conReglas(negocio()));
-            assertThat(fila(m, 2).pagoRecibido()).isEqualByComparingTo(bd(168_871));
-            List<Movimiento> m365 = motor.ejecutar(conOperacionDelExcel().conReglas(negocio().conBaseDiasAnio(365)));
-            assertThat(fila(m365, 2).pagoRecibido()).isEqualByComparingTo(bd(168_305));
+            assertThat(fila(m, 2).pagoRecibido()).isEqualByComparingTo(bd(168_305));
+            List<Movimiento> m360 = motor.ejecutar(conOperacionDelExcel().conReglas(negocio().conBaseDiasAnio(360)));
+            assertThat(fila(m360, 2).pagoRecibido()).isEqualByComparingTo(bd(168_871));
         }
 
         @Test
@@ -280,7 +281,7 @@ class RespuestasDiegoRonda15Test {
             List<Movimiento> m = motor.ejecutar(conOperacionDelExcel()
                     .en(10, new CambioTasa(nueva, ModalidadCambioTasa.MISMA_FECHA_FINAL)).conReglas(negocio()));
             assertThat(fila(m, 10).tasaPeriodica())
-                    .isEqualByComparingTo(Tasas.desdeEA(nueva, Periodicidad.SEMANAL, 360).periodica());
+                    .isEqualByComparingTo(Tasas.desdeEA(nueva, Periodicidad.SEMANAL, 365).periodica());
         }
 
         @Test
@@ -293,7 +294,7 @@ class RespuestasDiegoRonda15Test {
     /**
      * Ejemplo que Diego pidió para R14-MARCA-SEMANAS (las cifras del contexto de la pregunta): crédito semanal con la
      * operación del Excel que no paga las semanas 1 a 4 y en la 5 paga 800.000. El contador de cuotas vencidas queda en 4,
-     * pero el saldo en mora baja a 147.880,29 (0,88 cuotas de 168.871) y la marca se quita.
+     * pero el saldo en mora baja a 145.040,11 (0,86 cuotas de 168.305) y la marca se quita.
      */
     @Test
     void ejemploDeLaMarcaConCuatroPeriodosAtrasadosSinMarca() {
@@ -302,11 +303,11 @@ class RespuestasDiegoRonda15Test {
         Movimiento semana4 = fila(m, 4);
         assertThat(semana4.listoParaRecuperacion()).isTrue();
         assertThat(semana4.cuotasVencidas()).isEqualTo(4);
-        assertThat(saldoEnMora(semana4)).isCloseTo(new BigDecimal("777590.49"), within(CENTAVO));
+        assertThat(saldoEnMora(semana4)).isCloseTo(new BigDecimal("775320.51"), within(CENTAVO));
         Movimiento semana5 = fila(m, 5);
         assertThat(semana5.cuotasVencidas()).isEqualTo(4);
         assertThat(semana5.listoParaRecuperacion()).isFalse();
-        assertThat(saldoEnMora(semana5)).isCloseTo(new BigDecimal("147880.29"), within(CENTAVO));
+        assertThat(saldoEnMora(semana5)).isCloseTo(new BigDecimal("145040.11"), within(CENTAVO));
         assertThat(semana5.pagoCobranza()).isEqualByComparingTo(bd(100_000));
     }
 

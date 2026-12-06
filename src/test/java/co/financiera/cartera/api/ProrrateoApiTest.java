@@ -71,14 +71,22 @@ class ProrrateoApiTest {
         return new BigDecimal(n.asString());
     }
 
-    /** Base de días del año de NEGOCIO (D89: 360), el único perfil que prorratea la primera cuota. */
+    /** Base de días del año de NEGOCIO (reunión 2-dic: 365), el único perfil que prorratea la primera cuota. */
     static final int BASE_NEGOCIO = new PerfilesReglas("config/reglas-negocio.properties")
             .reglas(PerfilesReglas.Perfil.NEGOCIO).baseDiasAnio();
 
     /** Interés de {@code dias} días reales sobre el monto: monto × ((1 + tasa diaria)^días − 1), con la diaria de NEGOCIO. */
     static BigDecimal interesDias(Periodicidad per, int dias) {
-        BigDecimal diaria = Tasas.de(ParametrosProducto.de(LineaCredito.CPPU, per, 24), BASE_NEGOCIO).diaria();
-        return Calc.multiplicar(MONTO, Calc.restar(Calc.potencia(Calc.sumar(Calc.UNO, diaria), dias), Calc.UNO));
+        return interesDias(per, dias, "0.01");
+    }
+
+    /** {@code margen}: puntos que el API resta a la usura cuando elige la tasa (/simulaciones sí, /escenarios no). */
+    static BigDecimal interesDias(Periodicidad per, int dias, String margen) {
+        // Con base 365 (reunión 2-dic-2026) el motor usa la conversión del Excel de Diego: (1 + periódica)^(días / nominales) − 1.
+        BigDecimal periodica = Tasas.de(ParametrosProducto.de(LineaCredito.CPPU, per, 24)
+                .conTasaEA(LineaCredito.CPPU.tasaEA().subtract(new BigDecimal(margen))), BASE_NEGOCIO).periodica();
+        double fraccion = (double) dias / per.diasNominales();
+        return Calc.multiplicar(MONTO, Calc.restar(Calc.potencia(Calc.sumar(Calc.UNO, periodica), fraccion), Calc.UNO));
     }
 
     static void igualAlPeso(BigDecimal real, BigDecimal esperado) {
@@ -91,7 +99,8 @@ class ProrrateoApiTest {
         @Test
         void conNegocioElInteresDelPeriodoUnoSeProrrateaPorLosDiasRealesYCapitalYServiciosEnProporcion() throws Exception {
             JsonNode con = postJson("/api/v1/simulaciones", credito("MENSUAL", 24, "NEGOCIO", MENSUAL_13_DIAS));
-            JsonNode sin = postJson("/api/v1/simulaciones", credito("MENSUAL", 24, "NEGOCIO", ""));
+            // Sin fechas el API usa la tasa de la línea; se fija la de octubre menos 1 punto para comparar con la de las fechas.
+            JsonNode sin = postJson("/api/v1/simulaciones", credito("MENSUAL", 24, "NEGOCIO", "\"tasaEA\":\"0.8662\""));
             JsonNode pr = con.get("resumen").get("prorrateoPrimeraCuota");
             BigDecimal fraccion = Calc.dividir(Calc.bd(13), Calc.bd(30));
 
@@ -181,7 +190,7 @@ class ProrrateoApiTest {
             JsonNode pr = r.get("resumen").get("prorrateoPrimeraCuota");
             assertThat(pr.get("diasPrimerPeriodo").asInt()).isEqualTo(5);
             assertThat(pr.get("aplicado").asBoolean()).isTrue();
-            igualAlPeso(bd(pr.get("interesProrrateado")), interesDias(Periodicidad.SEMANAL, 5));
+            igualAlPeso(bd(pr.get("interesProrrateado")), interesDias(Periodicidad.SEMANAL, 5, "0"));
             assertThat(bd(r.get("movimientos").get(1).get("interesCorriente")))
                     .isEqualByComparingTo(bd(pr.get("interesProrrateado")));
             for (JsonNode a : r.get("asientos")) {

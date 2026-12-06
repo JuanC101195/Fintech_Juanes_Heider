@@ -280,7 +280,7 @@ class ErroresApiTest {
     @Test
     void unAbonoMayorQueElSaldoTieneSuPropioCodigoConPeriodoAbonoYSaldo() throws Exception {
         Error e = ejecutar("""
-                {"credito":{"cuotas":104},"instrucciones":[{"periodo":10,"tipo":"ABONO_EXTRA","valor":"99000000"}]}
+                {"credito":{"cuotas":104},"instrucciones":[{"periodo":10,"tipo":"ABONO_EXTRA","valor":"99000000","modalidad":"MENOR_PLAZO"}]}
                 """);
         assertThat(e.estado()).isEqualTo(400);
         assertThat(e.codigo()).isEqualTo("ABONO_MAYOR_QUE_SALDO");

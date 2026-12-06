@@ -221,7 +221,7 @@ class CarteraControllerTest {
         @Test
         void unAbonoMayorQueElSaldoEsAbonoMayorQueSaldo() throws Exception {
             mvc.perform(post("/api/v1/escenarios/ejecutar").contentType(MediaType.APPLICATION_JSON).content("""
-                    {"credito":{"cuotas":104},"instrucciones":[{"periodo":10,"tipo":"ABONO_EXTRA","valor":"99000000"}]}
+                    {"credito":{"cuotas":104},"instrucciones":[{"periodo":10,"tipo":"ABONO_EXTRA","valor":"99000000","modalidad":"MENOR_PLAZO"}]}
                     """)).andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.codigo").value("ABONO_MAYOR_QUE_SALDO"))
                     .andExpect(jsonPath("$.detalle.periodo").value(10))
@@ -287,9 +287,9 @@ class CarteraControllerTest {
             // al iniciar la 41 y la 42 el saldo en mora no supera 2 cuotas totales, así que no hay cobranza (−2 × 40.000);
             // el resto, menos de un peso, son residuos del redondeo al peso: 462.575,83 → 501.831,83. Ronda 15 (D88, D89): las
             // semanas 40 a 42 causan el cargo temporal de 25.000 cada una (+75.000) y la base 360 sube la cuota semanal
-            // (+1.714,16 en las tres): 501.831,83 → 578.545,99.
+            // (+1.714,16 en las tres): 501.831,83 → 578.545,99; reunión 2-dic-2026: base 365 otra vez (−1.714,16) → 576.831,83.
             assertThat(new BigDecimal(semana.get("pendientesPagadosExtra").get("total").asString()))
-                    .isCloseTo(new BigDecimal("578545.99"), org.assertj.core.data.Offset.offset(BigDecimal.ONE));
+                    .isCloseTo(new BigDecimal("576831.83"), org.assertj.core.data.Offset.offset(BigDecimal.ONE));
             assertThat(semana.get("estado").asString()).isEqualTo("VIGENTE_AL_DIA");
             // Ronda 10: el abono paga 39.256 más de pendientes y va menos a capital: el crédito termina un periodo después.
             // Ronda 15: los 75.000 del cargo temporal y la base 360 lo corren un periodo más (86 → 87).

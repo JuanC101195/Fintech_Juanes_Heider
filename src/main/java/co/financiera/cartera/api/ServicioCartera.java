@@ -70,11 +70,13 @@ public class ServicioCartera {
         Perfil perfil = perfil(c.perfilReglas(), Perfil.NEGOCIO);
         ParametrosProducto p = ValidadorCredito.parametros(c, perfiles.reglas(perfil));
         Operacion o = ValidadorCredito.operacion(c);
+        ValidadorCredito.topeCreditoPopular(ValidadorCredito.linea(c), perfil == Perfil.NEGOCIO, o);
         FechasCredito fechas = FechasCredito.de(c, p.periodicidad());
         // Con NEGOCIO y fechas, sin tasaEA en el request, el crédito se origina con la usura certificada del mes del
         // desembolso; con EXCEL o sin fechas, con la de la línea (la del Excel).
         TasaCredito.Resuelta tasa = TasaCredito.resolver(c, ValidadorCredito.linea(c),
-                fechas == null ? null : fechas.desembolso(), perfil == Perfil.NEGOCIO);
+                fechas == null ? null : fechas.desembolso(), perfil == Perfil.NEGOCIO,
+                perfiles.reglas(perfil).margenUsura());
         p = p.conTasaEA(tasa.tasaEA());
         Escenario escenario = new Escenario(o, p).conReglas(perfiles.reglas(perfil)).conCobranzaActiva(ValidadorCredito.cobranzaActiva(c));
         if (fechas != null) {
@@ -126,7 +128,7 @@ public class ServicioCartera {
             // En escenarios solo cambia la tasa si el request la trae (la tabla de usura no se aplica por defecto: el
             // backtesting y los casos ya la fijan con CAMBIO_TASA / USURA_VIGENTE).
             FechasCredito f = FechasCredito.de(c, p.periodicidad());
-            p = p.conTasaEA(TasaCredito.resolver(c, ValidadorCredito.linea(c), f == null ? null : f.desembolso(), false).tasaEA());
+            p = p.conTasaEA(TasaCredito.resolver(c, ValidadorCredito.linea(c), f == null ? null : f.desembolso(), false, null).tasaEA());
         }
         Escenario e = new Escenario(ValidadorCredito.operacion(c), p).conReglas(perfiles.reglas(perfil))
                 .conCobranzaActiva(ValidadorCredito.cobranzaActiva(c));

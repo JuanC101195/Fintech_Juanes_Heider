@@ -54,9 +54,9 @@ describe('fixtures de demostración', () => {
   it('el caso 13 en la semana 42 trae las cifras acordadas y termina en la 87', async () => {
     const c: CasoDetalle = await demo.caso(13, 'NEGOCIO')
     const m = c.movimientos.find((x) => x.periodo === 42)!
-    expect(sp(copCentavos(m.saldoFinal))).toBe('$ 3.439.404,44')
-    expect(sp(copCentavos(m.abonoExtra))).toBe('$ 921.454,01')
-    expect(sp(copCentavos(m.pendientesPagadosExtra.total))).toBe('$ 578.545,99')
+    expect(sp(copCentavos(m.saldoFinal))).toBe('$ 3.429.386,36')
+    expect(sp(copCentavos(m.abonoExtra))).toBe('$ 923.168,17')
+    expect(sp(copCentavos(m.pendientesPagadosExtra.total))).toBe('$ 576.831,83')
     expect(sp(copCentavos(sumar(m.abonoExtra, m.pendientesPagadosExtra.total)))).toBe('$ 1.500.000,00')
     expect(m.evento).toBe('Cuota + abono extra')
     expect(c.resumen.periodoFinal).toBe(87)
@@ -142,10 +142,10 @@ describe('Casos', () => {
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Caso 13'))
     await waitFor(() => expect(screen.getByRole('region', { name: 'Tabla periodo a periodo' })).toBeTruthy())
     const t = texto()
-    expect(t).toContain('$ 578.545,99')
-    expect(t).toContain('$ 921.454,01')
+    expect(t).toContain('$ 576.831,83')
+    expect(t).toContain('$ 923.168,17')
     expect(t).toContain('Recaudo extraordinario aplicado a pendientes')
-    expect(t).toContain('$ 3.439.404,44')
+    expect(t).toContain('$ 3.429.386,36')
     expect(t).toContain('Termina en el periodo 87')
     expect(screen.getByRole('list', { name: 'Línea de tiempo de eventos' }).textContent).toContain('Periodo 40')
     // Por defecto solo los asientos de periodos con eventos; el botón despliega todos.
@@ -160,9 +160,9 @@ describe('Casos', () => {
   it('cambiar el perfil a EXCEL recarga el caso con otro resultado', async () => {
     abrir('#/casos/13')
     await waitFor(() => expect(texto()).toContain('Termina en el periodo 87'))
-    expect(texto()).toContain('$ 3.439.404,44')
+    expect(texto()).toContain('$ 3.429.386,36')
     fireEvent.click(screen.getByRole('radio', { name: /Excel/ }))
-    await waitFor(() => expect(texto()).not.toContain('$ 3.439.404,44'))
+    await waitFor(() => expect(texto()).not.toContain('$ 3.429.386,36'))
     await waitFor(() => expect(texto()).toContain('$ 2.991.408,97'))
   })
 
@@ -276,7 +276,7 @@ describe('Reglas', () => {
     expect(within(lista).getAllByRole('listitem')).toHaveLength(36)
     // D88 (temporal) y D89 (ronda 15) en lenguaje de negocio.
     expect(sp(lista.textContent ?? '')).toContain('$ 25.000 por cada cuota que se paga tarde')
-    expect(lista.textContent).toContain('Año de 360 días')
+    expect(lista.textContent).toContain('Año de 365 días')
     expect(within(lista).getAllByText('Paga lo pendiente y el sobrante vuelve a pasar por la prelación (cobranza, mora, interés, servicios y capital)').length).toBeGreaterThan(0)
     expect(within(lista).getByText(/A4/)).toBeTruthy()
     expect(lista.textContent).not.toMatch(/[A-Z]{3,}_[A-Z]/)

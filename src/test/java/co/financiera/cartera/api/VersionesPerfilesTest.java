@@ -18,8 +18,8 @@ import org.junit.jupiter.api.Test;
 class VersionesPerfilesTest {
 
     private static final String HUELLA_EXCEL = "9b630ee3ae6e33181a8dd4e201c77da478bda61c7c5399b4538c1d962b72c8b9";
-    private static final String ID_NEGOCIO = "negocio-2026-11-19";
-    private static final String HUELLA_NEGOCIO = "2be2f5daaacdea3de1f0e24a034253c1a12784737aacdd55af54a75dc8a69bd2";
+    private static final String ID_NEGOCIO = "negocio-2026-12-06";
+    private static final String HUELLA_NEGOCIO = "1621c3ae91fc2701a1fbac41452826df6ac8c5b7029ef8ebbfa0b1f0a5449ab8";
 
     private final PerfilesReglas perfiles = new PerfilesReglas("config/reglas-negocio.properties");
 
@@ -35,7 +35,7 @@ class VersionesPerfilesTest {
         assertThat(negocio.id())
                 .as("¿Cambió config/reglas-negocio.properties? Es una versión nueva: suba NEGOCIO_VIGENTE_DESDE")
                 .isEqualTo(ID_NEGOCIO);
-        assertThat(negocio.vigenteDesde()).isEqualTo(LocalDate.of(2026, 11, 19));
+        assertThat(negocio.vigenteDesde()).isEqualTo(LocalDate.of(2026, 12, 6));
         assertThat(negocio.reglas()).isSameAs(perfiles.reglas(Perfil.NEGOCIO));
         assertThat(negocio.huella())
                 .as("El contenido de " + ID_NEGOCIO + " cambió sin cambiar el id: suba NEGOCIO_VIGENTE_DESDE y "
@@ -53,7 +53,8 @@ class VersionesPerfilesTest {
         assertThat(repo.vigenteEn(LocalDate.of(2026, 10, 1))).isEmpty();
         assertThat(repo.vigenteEn(LocalDate.of(2026, 10, 20))).contains(perfiles.version(Perfil.EXCEL));
         assertThat(repo.vigenteEn(LocalDate.of(2026, 11, 5))).contains(perfiles.version(Perfil.EXCEL));
-        assertThat(repo.vigenteEn(LocalDate.of(2026, 11, 19))).contains(perfiles.version(Perfil.NEGOCIO));
+        assertThat(repo.vigenteEn(LocalDate.of(2026, 11, 19))).contains(perfiles.version(Perfil.EXCEL));
+        assertThat(repo.vigenteEn(LocalDate.of(2026, 12, 6))).contains(perfiles.version(Perfil.NEGOCIO));
     }
 
     @Test
