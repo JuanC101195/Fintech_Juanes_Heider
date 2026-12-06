@@ -118,7 +118,7 @@ describe('preguntas', () => {
     // La espiral quedó resuelta en la reunión (D98) y la pregunta de seguimiento la reemplaza.
     expect(q('R17-ESPIRAL-COBRANZA').respondida!.fecha).toBe('2 dic 2026')
     expect(q('R17-ESPIRAL-COBRANZA').respondida!.reemplazadaPor).toBe('R18-COBRANZA-DESDE-CUANDO')
-    expect(cod('R18-COBRANZA-DESDE-CUANDO')).toEqual(['desde-primer-atraso', 'desde-segundo-atraso', 'con-gestion-registrada', 'otro'])
+    expect(cod('R18-COBRANZA-DESDE-CUANDO')).toEqual(['dia-del-vencimiento', 'primer-dia-de-mora', 'con-gestion-registrada', 'otro'])
     expect(cod('R18-MORA-INICIO')).toEqual(['periodo-siguiente', 'misma-fila', 'con-gracia', 'otro'])
     expect(cod('R18-IVA-COBRANZA')).toEqual(['sin-iva', 'iva-adicional', 'iva-incluido', 'otro'])
     expect(q('R18-EXCEDENTE-ULTIMA-CUOTA').contexto).toContain('8.313.054')

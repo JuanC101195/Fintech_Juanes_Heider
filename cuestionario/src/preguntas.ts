@@ -2562,7 +2562,7 @@ const RONDA_17: Pregunta[] = [
     bloque: PAGOS,
     titulo: 'Varios pagos dentro de un mismo periodo: ¿se suman o se aplica cada uno por separado?',
     contexto:
-      'Un cliente puede pagar la cuota en partes. Ejemplo (cuota total 168.871, vence el martes): paga 100.000 el lunes y 68.871 el miércoles. Si los pagos del periodo se suman, la cuota queda completa con 1 día de atraso: se cobra un cargo de 25.000 y la mora de ese día. Si cada pago se aplica por separado en su fecha, el lunes se abonan 100.000 a tiempo, el martes vence la cuota con 68.871 sin pagar y el miércoles ese pago cubre lo atrasado: el cargo es el mismo, pero cambia lo que se ve día a día (estado, mora por días) y cómo se reporta. El caso que más cambia: si el segundo pago llega el mismo martes, sumados son la cuota completa y a tiempo (sin cargo). Hoy la guía les pide a los sistemas consultar con la financiera antes de enviar varios pagos de un mismo periodo.',
+      'Un cliente puede pagar la cuota en partes. Ejemplo (cuota total 168.871, vence el martes): paga 100.000 el lunes y 68.871 el miércoles. Si los pagos del periodo se suman, la cuota queda completa con 1 día de atraso: se cobra un cargo de 25.000 y la mora de ese día. Si cada pago se aplica por separado en su fecha, el lunes se abonan 100.000 a tiempo, el martes vence la cuota con 68.871 sin pagar y el miércoles ese pago cubre lo atrasado: el cargo es el mismo (si finalmente se cobra desde el primer día de mora, ver R18-COBRANZA-DESDE-CUANDO), pero cambia lo que se ve día a día (estado, mora por días) y cómo se reporta. El caso que más cambia: si el segundo pago llega el mismo martes, sumados son la cuota completa y a tiempo (sin cargo). Hoy la guía les pide a los sistemas consultar con la financiera antes de enviar varios pagos de un mismo periodo.',
     excelHoy: 'El Excel registra un solo pago por periodo.',
     opciones: [
       { codigo: 'se-suman', texto: 'Se suman todos los pagos del periodo y se aplican como uno solo; el atraso es el del pago que completa la cuota' },
@@ -2593,13 +2593,13 @@ const RONDA_18: Pregunta[] = [
   {
     id: 'R18-COBRANZA-DESDE-CUANDO',
     bloque: PAGOS,
-    titulo: 'Cobranza de 25.000: ¿desde qué atraso se puede cobrar y qué gestión hay detrás?',
+    titulo: 'Cobranza de 25.000: ¿se cobra el día del vencimiento o desde el primer día de mora?',
     contexto:
-      'En la reunión del 2 de diciembre se acordó que la cobranza se cobre solo por la cuota del periodo, sin acumular lo pendiente de antes (ya aplicado, D98). Falta definir desde cuándo. Hoy el motor causa los 25.000 en el mismo periodo en que la cuota no se paga completa y a tiempo. Ejemplo calculado por el motor (crédito semanal de 10 cuotas, cuota total 686.946): si el cliente no paga la cuota 1, esa misma fila ya trae 25.000 de cobranza. La auditoría legal marcó el cobro automático desde el primer día como el riesgo más alto de la cobranza (según la auditoría, la norma sobre gastos de cobranza no permite cobrarlos de forma automática: debe haber una gestión real). Necesitamos saber desde cuándo se cobra y qué soporte existe.',
+      'En la reunión del 2 de diciembre usted indicó que la cobranza no se cobra desde el día cero: mínimo 1 día de mora, con el valor y la periodicidad escritos en el contrato, y sin espiral (ya aplicado, D98). Falta confirmar qué es ese «primer día». Hoy el motor causa los 25.000 en la misma fila del vencimiento de la cuota, apenas no se paga completa y a tiempo, antes de que corra un solo día de mora. Ejemplo calculado por el motor (crédito semanal de 10 cuotas, cuota total 686.946): si el cliente no paga la cuota 1, esa misma fila ya trae 25.000 de cobranza y 0 de mora. Su respuesta debe ir en la misma línea que R18-MORA-INICIO, porque ambas dependen del mismo momento. Además, según la auditoría legal, la norma sobre gastos de cobranza no permite cobrarlos de forma automática: debe haber una gestión real.',
     excelHoy: 'El Excel cobra 3.000 por día de atraso (caso 9) y no tiene el cargo de 25.000.',
     opciones: [
-      { codigo: 'desde-primer-atraso', texto: 'Desde el primer periodo en que la cuota no se paga completa y a tiempo (lo que hace el motor hoy)' },
-      { codigo: 'desde-segundo-atraso', texto: 'Solo desde que hay dos cuotas atrasadas' },
+      { codigo: 'dia-del-vencimiento', texto: 'En la fila del vencimiento, apenas la cuota no se paga completa y a tiempo (lo que hace el motor hoy)' },
+      { codigo: 'primer-dia-de-mora', texto: 'Desde el día siguiente al vencimiento, junto con la mora: es el «mínimo 1 día de mora» de la reunión' },
       { codigo: 'con-gestion-registrada', texto: 'Solo después de una gestión de cobro registrada y comunicada al cliente', detalle: 'Indique qué cuenta como gestión (llamada, mensaje, visita) y cuántos días después del vencimiento.', pideTexto: true },
       { codigo: 'otro', texto: 'Otra regla', pideTexto: true },
     ],
@@ -2609,7 +2609,7 @@ const RONDA_18: Pregunta[] = [
     bloque: PAGOS,
     titulo: 'Mora desde el día 1: ¿en qué fila del cronograma debe verse?',
     contexto:
-      'Se acordó que la mora corre desde el día siguiente al vencimiento, sin días de gracia. El motor ya lo hace: si no se paga la cuota 1, la mora de esos días (tasa periódica sobre el capital vencido) aparece en la fila del periodo 2. Ejemplo calculado por el motor: capital vencido 549.346 → mora 6.688 en la semana siguiente. La tasa es la misma; solo cambia en qué fila se ve y desde qué día se reporta.',
+      'Se acordó que la mora corre desde el día siguiente al vencimiento, sin días de gracia. El motor ya lo hace: si no se paga la cuota 1, la mora de esos días (tasa periódica sobre el capital vencido) aparece en la fila del periodo 2. Ejemplo calculado por el motor: capital vencido 549.346 → mora 6.688 en la semana siguiente. La tasa es la misma; solo cambia en qué fila se ve y desde qué día se reporta. Responda en la misma línea que R18-COBRANZA-DESDE-CUANDO: ambas dependen del mismo momento.',
     excelHoy: 'El Excel calcula la mora por periodo sobre el capital vencido.',
     opciones: [
       { codigo: 'periodo-siguiente', texto: 'La mora se causa desde el día siguiente al vencimiento y se muestra en el periodo siguiente (lo que hace el motor hoy)' },
@@ -2623,7 +2623,7 @@ const RONDA_18: Pregunta[] = [
     bloque: PAGOS,
     titulo: 'Cláusula aceleratoria: ¿cuándo se da por vencido todo el plazo?',
     contexto:
-      'En la reunión se habló de mora desde el día 1 «con cláusula aceleratoria». Hoy el motor solo cobra mora sobre el capital de las cuotas vencidas; el resto del plan sigue vigente hasta la dación o la retoma. Con la cláusula, al cumplirse una condición todo el saldo pasaría a vencido y la mora correría sobre el total. Es una regla del contrato: necesitamos saber qué dice el contrato firmado y desde cuándo se aplica.',
+      'En la reunión se habló de mora desde el día 1 «con cláusula aceleratoria». Hoy el motor solo cobra mora sobre el capital de las cuotas vencidas; el resto del plan sigue vigente hasta la dación o la retoma. Con la cláusula, al cumplirse una condición todo el saldo pasaría a vencido y la mora correría sobre el total. Es una regla del contrato: necesitamos saber qué dice el contrato firmado y desde cuándo se aplica. El umbral debe quedar después de la marca «listo para recuperar» (2 cuotas, D67) y antes de la cartera perdida (R18-CARTERA-PERDIDA).',
     excelHoy: 'El Excel no tiene cláusula aceleratoria.',
     opciones: [
       { codigo: 'sin-aceleracion', texto: 'No se acelera: la mora corre solo sobre las cuotas vencidas (lo que hace el motor hoy)' },
@@ -2637,7 +2637,7 @@ const RONDA_18: Pregunta[] = [
     bloque: RECUPERACION,
     titulo: 'Retoma a Fasecolda × 65 %: si la moto vale más que la deuda, ¿qué se hace con el excedente?',
     contexto:
-      'El valor de la moto en la retoma ya quedó decidido en la ronda 4 (Fasecolda × 65 %, con perito externo si la moto está muy deteriorada). En la reunión del 2 de diciembre se agregó que, si ese valor supera lo que el cliente debe, el excedente se le devuelve al deudor. Hoy el motor recibe el valor de la moto ya calculado por quien lo envía y, si cubre más que la deuda, no registra ningún excedente. Para aplicarlo el motor necesita recibir el valor Fasecolda y registrar la diferencia como cuenta por pagar al deudor. Ejemplo: deuda de 3.000.000 y moto valorada en 3.500.000 → se extingue la deuda y quedan 500.000 por devolver.',
+      'El valor de la moto en la retoma ya quedó decidido en la ronda 4 (Fasecolda × 65 %, con perito externo si la moto está muy deteriorada). En la reunión del 2 de diciembre se agregó que, si ese valor supera lo que el cliente debe, el excedente se le devuelve al deudor. Hoy el motor recibe el valor de la moto ya calculado por quien lo envía y, si cubre más que la deuda, no registra ningún excedente. Para aplicarlo el motor necesita recibir el valor Fasecolda y registrar la diferencia como cuenta por pagar al deudor. Ejemplo: deuda de 3.000.000 y moto valorada en 3.500.000 → se extingue la deuda y quedan 500.000 por devolver. Responda igual que en R18-EXCEDENTE-ULTIMA-CUOTA: es el mismo excedente.',
     excelHoy: 'El Excel extingue la deuda con el valor de la moto y no tiene excedente.',
     opciones: [
       { codigo: 'devolver-al-deudor', texto: 'El excedente queda como cuenta por pagar al deudor, íntegro, para devolverlo' },
@@ -2651,7 +2651,7 @@ const RONDA_18: Pregunta[] = [
     bloque: RECUPERACION,
     titulo: 'Cartera perdida: ¿cuándo se declara y qué asientos se hacen?',
     contexto:
-      'Se acordó que, al declarar un crédito como cartera perdida, se suspende la causación de interés, cobranza y servicios, y la deuda se cobra al fondo de garantías. El motor no tiene esta instrucción: seguiría causando mora, cobranza y servicios sin límite. Para construirla necesitamos el criterio (cuándo se declara) y los asientos contables (qué se debita y acredita al declarar, y cuando el fondo paga). Los cargos que ya se causaron antes de declararla no se reversan.',
+      'Se acordó que, al declarar un crédito como cartera perdida, se suspende la causación de interés, cobranza y servicios, y la deuda se cobra al fondo de garantías. El motor no tiene esta instrucción: seguiría causando mora, cobranza y servicios sin límite. Para construirla necesitamos el criterio (cuándo se declara) y los asientos contables (qué se debita y acredita al declarar, y cuando el fondo paga). Los cargos que ya se causaron antes de declararla no se reversan. Depende de R18-FONDO-USURA (si no hay contrato con el fondo, no hay a quién cobrarle) y su umbral debe ir después del de R18-ACELERACION.',
     excelHoy: 'El Excel no tiene cartera perdida.',
     opciones: [
       { codigo: 'por-dias-mora', texto: 'Se declara por días de mora', detalle: 'Indique los días y el asiento (cuentas, PUC) al declarar y cuando el fondo paga.', pideTexto: true },
@@ -2693,7 +2693,7 @@ const RONDA_18: Pregunta[] = [
     bloque: SERVICIOS,
     titulo: 'Servicios después del plazo: ¿hasta cuándo se cobran?',
     contexto:
-      'Hoy los servicios (fondo, asistencia y seguros) se siguen causando después de la última cuota mientras el crédito tenga saldo de capital (D76), y en la reunión se mantuvo. La auditoría legal lo marcó como riesgo alto: cobrar servicios sobre un plazo que ya terminó puede no tener contrato que lo respalde. Necesitamos saber si el contrato firmado los autoriza más allá del plazo pactado y sobre qué valor.',
+      'Hoy los servicios (fondo, asistencia y seguros) se siguen causando después de la última cuota mientras el crédito tenga saldo de capital (D76), y en la reunión se mantuvo. La auditoría legal lo marcó como riesgo alto: cobrar servicios sobre un plazo que ya terminó puede no tener contrato que lo respalde. Necesitamos saber si el contrato firmado los autoriza más allá del plazo pactado y sobre qué valor. No se pregunta para revertir lo decidido, sino para confirmar que tiene respaldo.',
     excelHoy: 'El Excel deja de causar servicios al terminar el plazo.',
     opciones: [
       { codigo: 'mientras-haya-deuda', texto: 'Se siguen cobrando mientras haya saldo de capital, sobre el valor inicial (lo que hace el motor hoy)' },

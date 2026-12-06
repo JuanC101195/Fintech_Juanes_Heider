@@ -10,7 +10,7 @@ Lo que quedó abierto en la reunión del 2 de diciembre con Carlos Pareja (D95 a
 
 | ID | Pregunta | Opciones |
 |---|---|---|
-| R18-COBRANZA-DESDE-CUANDO | Cobranza de 25.000: ¿desde qué atraso se puede cobrar y qué gestión hay detrás? | (a) Desde el primer periodo sin pago completo (lo que hace el motor). (b) Solo con dos cuotas atrasadas. (c) Solo tras una gestión registrada y comunicada. (d) Otra. |
+| R18-COBRANZA-DESDE-CUANDO | Cobranza de 25.000: ¿se cobra el día del vencimiento o desde el primer día de mora? | (a) En la fila del vencimiento (lo que hace el motor). (b) Desde el día siguiente, junto con la mora. (c) Solo tras una gestión registrada y comunicada. (d) Otra. |
 | R18-MORA-INICIO | Mora desde el día 1: ¿en qué fila del cronograma debe verse? | (a) Desde el día siguiente al vencimiento, en el periodo siguiente (lo que hace el motor). (b) En la misma fila del vencimiento. (c) Con días de gracia. (d) Otra. |
 | R18-ACELERACION | Cláusula aceleratoria: ¿cuándo se da por vencido todo el plazo? | (a) No se acelera (lo que hace el motor). (b) Con un número de cuotas vencidas. (c) Solo por decisión registrada de la financiera. (d) Otra. |
 | R18-RETOMA-FASECOLDA | Retoma a Fasecolda × 65 %: si la moto vale más que la deuda, ¿qué se hace con el excedente? | (a) Cuenta por pagar al deudor, íntegro. (b) Se aplica primero a otras obligaciones del deudor. (c) No hay excedente (lo que hace el motor). (d) Otra. |
