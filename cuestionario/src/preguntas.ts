@@ -2586,6 +2586,154 @@ const RONDA_17: Pregunta[] = [
   },
 ]
 
+// Ronda 18 (6 dic 2026): lo que quedó abierto en la reunión del 2 de diciembre con Carlos Pareja (D95 a D101) y en la auditoría legal.
+// Quien responde ahora es Carlos. En cada opción, la marcada «lo que hace el motor hoy» es lo que ya está desplegado; ninguna produce
+// ajustes todavía: la respuesta decide qué se implementa después.
+const RONDA_18: Pregunta[] = [
+  {
+    id: 'R18-COBRANZA-DESDE-CUANDO',
+    bloque: PAGOS,
+    titulo: 'Cobranza de 25.000: ¿desde qué atraso se puede cobrar y qué gestión hay detrás?',
+    contexto:
+      'En la reunión del 2 de diciembre se acordó que la cobranza se cobre solo por la cuota del periodo, sin acumular lo pendiente de antes (ya aplicado, D98). Falta definir desde cuándo. Hoy el motor causa los 25.000 en el mismo periodo en que la cuota no se paga completa y a tiempo. Ejemplo calculado por el motor (crédito semanal de 10 cuotas, cuota total 686.946): si el cliente no paga la cuota 1, esa misma fila ya trae 25.000 de cobranza. La auditoría legal marcó el cobro automático desde el primer día como el riesgo más alto de la cobranza (según la auditoría, la norma sobre gastos de cobranza no permite cobrarlos de forma automática: debe haber una gestión real). Necesitamos saber desde cuándo se cobra y qué soporte existe.',
+    excelHoy: 'El Excel cobra 3.000 por día de atraso (caso 9) y no tiene el cargo de 25.000.',
+    opciones: [
+      { codigo: 'desde-primer-atraso', texto: 'Desde el primer periodo en que la cuota no se paga completa y a tiempo (lo que hace el motor hoy)' },
+      { codigo: 'desde-segundo-atraso', texto: 'Solo desde que hay dos cuotas atrasadas' },
+      { codigo: 'con-gestion-registrada', texto: 'Solo después de una gestión de cobro registrada y comunicada al cliente', detalle: 'Indique qué cuenta como gestión (llamada, mensaje, visita) y cuántos días después del vencimiento.', pideTexto: true },
+      { codigo: 'otro', texto: 'Otra regla', pideTexto: true },
+    ],
+  },
+  {
+    id: 'R18-MORA-INICIO',
+    bloque: PAGOS,
+    titulo: 'Mora desde el día 1: ¿en qué fila del cronograma debe verse?',
+    contexto:
+      'Se acordó que la mora corre desde el día siguiente al vencimiento, sin días de gracia. El motor ya lo hace: si no se paga la cuota 1, la mora de esos días (tasa periódica sobre el capital vencido) aparece en la fila del periodo 2. Ejemplo calculado por el motor: capital vencido 549.346 → mora 6.688 en la semana siguiente. La tasa es la misma; solo cambia en qué fila se ve y desde qué día se reporta.',
+    excelHoy: 'El Excel calcula la mora por periodo sobre el capital vencido.',
+    opciones: [
+      { codigo: 'periodo-siguiente', texto: 'La mora se causa desde el día siguiente al vencimiento y se muestra en el periodo siguiente (lo que hace el motor hoy)' },
+      { codigo: 'misma-fila', texto: 'La mora debe verse en la misma fila del vencimiento, por los días transcurridos hasta el cierre del periodo' },
+      { codigo: 'con-gracia', texto: 'Con días de gracia antes de causar mora', detalle: 'Indique cuántos días.', pideTexto: true },
+      { codigo: 'otro', texto: 'Otra regla', pideTexto: true },
+    ],
+  },
+  {
+    id: 'R18-ACELERACION',
+    bloque: PAGOS,
+    titulo: 'Cláusula aceleratoria: ¿cuándo se da por vencido todo el plazo?',
+    contexto:
+      'En la reunión se habló de mora desde el día 1 «con cláusula aceleratoria». Hoy el motor solo cobra mora sobre el capital de las cuotas vencidas; el resto del plan sigue vigente hasta la dación o la retoma. Con la cláusula, al cumplirse una condición todo el saldo pasaría a vencido y la mora correría sobre el total. Es una regla del contrato: necesitamos saber qué dice el contrato firmado y desde cuándo se aplica.',
+    excelHoy: 'El Excel no tiene cláusula aceleratoria.',
+    opciones: [
+      { codigo: 'sin-aceleracion', texto: 'No se acelera: la mora corre solo sobre las cuotas vencidas (lo que hace el motor hoy)' },
+      { codigo: 'por-cuotas-vencidas', texto: 'Se da por vencido todo el saldo cuando hay un número de cuotas vencidas', detalle: 'Indique cuántas cuotas.', pideTexto: true },
+      { codigo: 'por-decision', texto: 'Solo cuando la financiera lo declara (decisión registrada, no automática)', detalle: 'Indique quién lo declara y con qué soporte.', pideTexto: true },
+      { codigo: 'otro', texto: 'Otra regla', pideTexto: true },
+    ],
+  },
+  {
+    id: 'R18-RETOMA-FASECOLDA',
+    bloque: RECUPERACION,
+    titulo: 'Retoma a Fasecolda × 65 %: si la moto vale más que la deuda, ¿qué se hace con el excedente?',
+    contexto:
+      'El valor de la moto en la retoma ya quedó decidido en la ronda 4 (Fasecolda × 65 %, con perito externo si la moto está muy deteriorada). En la reunión del 2 de diciembre se agregó que, si ese valor supera lo que el cliente debe, el excedente se le devuelve al deudor. Hoy el motor recibe el valor de la moto ya calculado por quien lo envía y, si cubre más que la deuda, no registra ningún excedente. Para aplicarlo el motor necesita recibir el valor Fasecolda y registrar la diferencia como cuenta por pagar al deudor. Ejemplo: deuda de 3.000.000 y moto valorada en 3.500.000 → se extingue la deuda y quedan 500.000 por devolver.',
+    excelHoy: 'El Excel extingue la deuda con el valor de la moto y no tiene excedente.',
+    opciones: [
+      { codigo: 'devolver-al-deudor', texto: 'El excedente queda como cuenta por pagar al deudor, íntegro, para devolverlo' },
+      { codigo: 'aplicar-otras-obligaciones', texto: 'Se aplica primero a otras obligaciones del mismo deudor y lo que sobre se devuelve' },
+      { codigo: 'sin-excedente', texto: 'No hay excedente: la financiera ajusta el valor de la retoma a la deuda (lo que hace el motor hoy)' },
+      { codigo: 'otro', texto: 'Otra regla', detalle: 'Indique el plazo de devolución y el tratamiento contable.', pideTexto: true },
+    ],
+  },
+  {
+    id: 'R18-CARTERA-PERDIDA',
+    bloque: RECUPERACION,
+    titulo: 'Cartera perdida: ¿cuándo se declara y qué asientos se hacen?',
+    contexto:
+      'Se acordó que, al declarar un crédito como cartera perdida, se suspende la causación de interés, cobranza y servicios, y la deuda se cobra al fondo de garantías. El motor no tiene esta instrucción: seguiría causando mora, cobranza y servicios sin límite. Para construirla necesitamos el criterio (cuándo se declara) y los asientos contables (qué se debita y acredita al declarar, y cuando el fondo paga). Los cargos que ya se causaron antes de declararla no se reversan.',
+    excelHoy: 'El Excel no tiene cartera perdida.',
+    opciones: [
+      { codigo: 'por-dias-mora', texto: 'Se declara por días de mora', detalle: 'Indique los días y el asiento (cuentas, PUC) al declarar y cuando el fondo paga.', pideTexto: true },
+      { codigo: 'por-cuotas-vencidas', texto: 'Se declara por número de cuotas vencidas', detalle: 'Indique cuántas y el asiento (cuentas, PUC).', pideTexto: true },
+      { codigo: 'por-decision', texto: 'Solo por decisión registrada de la financiera', detalle: 'Indique quién la declara y el asiento (cuentas, PUC).', pideTexto: true },
+      { codigo: 'otro', texto: 'Otra regla', pideTexto: true },
+    ],
+  },
+  {
+    id: 'R18-IVA-COBRANZA',
+    bloque: CONTABILIDAD,
+    titulo: 'Cobranza de 25.000: ¿lleva IVA?',
+    contexto:
+      'En la reunión quedó pendiente verificar si los gastos de cobranza causan IVA. Hoy el motor cobra 25.000 sin IVA. Si causa IVA, el cliente pagaría 29.750 (25.000 + 19 %) o se descontaría del valor, y cambia el asiento (IVA por pagar).',
+    excelHoy: 'El Excel no tiene el cargo de 25.000 ni su IVA.',
+    opciones: [
+      { codigo: 'sin-iva', texto: 'No causa IVA: 25.000 es el total (lo que hace el motor hoy)' },
+      { codigo: 'iva-adicional', texto: 'Causa IVA del 19 % adicional: el cliente paga 29.750' },
+      { codigo: 'iva-incluido', texto: 'El IVA va incluido: el cliente paga 25.000 y la financiera registra el IVA dentro' },
+      { codigo: 'otro', texto: 'Otro tratamiento', detalle: 'Indique la cuenta y el tratamiento del contador.', pideTexto: true },
+    ],
+  },
+  {
+    id: 'R18-FONDO-USURA',
+    bloque: TASA,
+    titulo: 'Fondo de garantías: ¿existe el contrato de mandato que lo sustenta?',
+    contexto:
+      'La auditoría legal marcó el fondo de garantías (3 % mensual + IVA sobre el valor inicial) como el riesgo más alto: si cubre el faltante del propio acreedor, la ley lo cuenta como interés y el costo efectivo supera la usura. En la reunión se explicó que el fondo es un mandatario con NIT propio y que por eso no cuenta como interés. Esa explicación solo protege a la financiera si hay un contrato de mandato firmado, un NIT propio, cobro separado y soporte de cada pago. Un abogado debe confirmarlo; antes de eso necesitamos saber qué documentos existen.',
+    excelHoy: 'El Excel suma el fondo de garantías como un servicio más.',
+    opciones: [
+      { codigo: 'mandato-documentado', texto: 'Existe contrato de mandato y NIT propio del fondo; lo enviamos al abogado' },
+      { codigo: 'sin-documento', texto: 'Hoy no existe el contrato: hay que hacerlo' },
+      { codigo: 'contar-como-interes', texto: 'Aceptamos contarlo como interés para la usura y validar el costo total de cada crédito' },
+      { codigo: 'otro', texto: 'Otra situación', pideTexto: true },
+    ],
+  },
+  {
+    id: 'R18-SERVICIOS-TRAS-PLAZO',
+    bloque: SERVICIOS,
+    titulo: 'Servicios después del plazo: ¿hasta cuándo se cobran?',
+    contexto:
+      'Hoy los servicios (fondo, asistencia y seguros) se siguen causando después de la última cuota mientras el crédito tenga saldo de capital (D76), y en la reunión se mantuvo. La auditoría legal lo marcó como riesgo alto: cobrar servicios sobre un plazo que ya terminó puede no tener contrato que lo respalde. Necesitamos saber si el contrato firmado los autoriza más allá del plazo pactado y sobre qué valor.',
+    excelHoy: 'El Excel deja de causar servicios al terminar el plazo.',
+    opciones: [
+      { codigo: 'mientras-haya-deuda', texto: 'Se siguen cobrando mientras haya saldo de capital, sobre el valor inicial (lo que hace el motor hoy)' },
+      { codigo: 'hasta-plazo-pactado', texto: 'Solo hasta el plazo pactado: después no se causan servicios' },
+      { codigo: 'segun-contrato', texto: 'Solo si el contrato firmado lo autoriza expresamente', detalle: 'Indique la cláusula y sobre qué valor se calculan.', pideTexto: true },
+      { codigo: 'otro', texto: 'Otra regla', pideTexto: true },
+    ],
+  },
+  {
+    id: 'R18-SMMLV',
+    bloque: TASA,
+    titulo: 'Tope de 6 SMMLV: ¿cuál es el salario mínimo que debemos usar?',
+    contexto:
+      'Para validar el crédito popular productivo urbano (tope de 6 salarios mínimos) el motor usa 1.750.905 como salario mínimo de 2026. Ese valor no se ha verificado contra el decreto. Con él, el tope queda en 10.505.430 de monto financiado (valor de la moto menos pago inicial, más el alistamiento): por encima se rechaza la simulación.',
+    excelHoy: 'El Excel no valida el tope.',
+    opciones: [
+      { codigo: 'valor-correcto', texto: 'Correcto: 1.750.905 (lo que usa el motor hoy)' },
+      { codigo: 'otro', texto: 'El salario mínimo de 2026 es otro', detalle: 'Indique el valor mensual, en pesos.', pideTexto: true },
+    ],
+  },
+  {
+    id: 'R18-EXCEDENTE-ULTIMA-CUOTA',
+    bloque: ABONOS,
+    titulo: 'Si el cliente paga de más en la última cuota, ¿qué se hace con el excedente?',
+    contexto:
+      'Se acordó que el excedente de la última cuota vaya íntegro a una cuenta por pagar al cliente, sin redondeo. El motor ya lo hace: el crédito queda cancelado y el sobrante se registra como cuenta por pagar. Ejemplo calculado por el motor (crédito semanal de 10 cuotas): el cliente paga 9.000.000 en la última cuota, se toman los 686.946 exigibles y quedan 8.313.054 por devolver. Falta saber en qué plazo se devuelve y si se puede aplicar a otras obligaciones del mismo cliente.',
+    excelHoy: 'El Excel recorta el pago a lo exigible y no registra el sobrante.',
+    opciones: [
+      { codigo: 'cuenta-por-pagar', texto: 'Cuenta por pagar al cliente, íntegra, para devolverla (lo que hace el motor hoy)' },
+      { codigo: 'aplicar-otras-obligaciones', texto: 'Se aplica primero a otras obligaciones del mismo cliente y lo que sobre se devuelve' },
+      { codigo: 'otro', texto: 'Otra regla', detalle: 'Indique el plazo de devolución y el tratamiento.', pideTexto: true },
+    ],
+  },
+]
+
+// Respondida en la reunión con Carlos Pareja (2 de diciembre de 2026): D98. Lo que falta (desde cuándo se cobra) va en R18-COBRANZA-DESDE-CUANDO.
+const RESPONDIDAS_2_DIC: Record<string, Omit<Respondida, 'fecha'>> = {
+  'R17-ESPIRAL-COBRANZA': { referencia: 'Reunión 2 dic', reemplazadaPor: 'R18-COBRANZA-DESDE-CUANDO', nota: 'La cobranza ya no se acumula; falta definir desde qué atraso se cobra: R18-COBRANZA-DESDE-CUANDO.', respuesta: 'La cobranza de 25.000 se cobra solo por la cuota del periodo, sin acumular lo pendiente de antes: se acaba la espiral (D98).' },
+}
+
 // Respondidas por el cuestionario (Diego, 18 de noviembre de 2026, 23:24): rondas 14 y 15. Quedan decididas D89, D91 y D92;
 // R14-SERVICIOS-CIERRE la marcó pero pidió volver a preguntarla (R17-SERVICIOS-CIERRE).
 const REF_RONDAS_14_15 = 'Rondas 14 y 15'
@@ -2603,7 +2751,8 @@ const RESPONDIDAS_19_NOV: Record<string, Omit<Respondida, 'fecha'>> = {
   'R16-PRIMERA-CUOTA-EXCEL': { referencia: 'Documento 19 nov', respuesta: 'Se carga la lógica de su Excel mejorado: primera cuota = cuota fija × días reales / días nominales (primero el interés de los días, el resto a capital) y desde la segunda se recalcula la cuota fija con el saldo y las cuotas restantes; sin capital diferido (D90).' },
 }
 
-export const TODAS: Pregunta[] = [...BASE, ...RONDA_3, ...RONDA_4, ...RONDA_5, ...RONDA_6, ...RONDA_7, ...RONDA_8, ...RONDA_9, ...RONDA_10, ...RONDA_11, ...RONDA_12, ...RONDA_13, ...RONDA_14, ...RONDA_15, ...RONDA_16, ...RONDA_17].map((p) => {
+export const TODAS: Pregunta[] = [...BASE, ...RONDA_3, ...RONDA_4, ...RONDA_5, ...RONDA_6, ...RONDA_7, ...RONDA_8, ...RONDA_9, ...RONDA_10, ...RONDA_11, ...RONDA_12, ...RONDA_13, ...RONDA_14, ...RONDA_15, ...RONDA_16, ...RONDA_17, ...RONDA_18].map((p) => {
+  if (RESPONDIDAS_2_DIC[p.id]) return { ...p, respondida: { fecha: '2 dic 2026', ...RESPONDIDAS_2_DIC[p.id] } }
   if (RESPONDIDAS_19_NOV[p.id]) return { ...p, respondida: { fecha: '19 nov 2026', ...RESPONDIDAS_19_NOV[p.id] } }
   if (RESPONDIDAS_18_NOV[p.id]) return { ...p, respondida: { fecha: '18 nov 2026', ...RESPONDIDAS_18_NOV[p.id] } }
   if (RESPONDIDAS_RONDA_13[p.id]) return { ...p, respondida: { fecha: '2 nov 2026', ...RESPONDIDAS_RONDA_13[p.id] } }

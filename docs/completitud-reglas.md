@@ -107,7 +107,7 @@ Hay 9 preguntas respondidas con salvedad que aún no cuentan como cerradas: PTOP
 | R15-COBRANZA-REEMPLAZA | Cobranza temporal: ¿reemplaza a la cobranza de 40.000 con 2 cuotas de mora o se suma? | Decidida | Ronda 15 (18 nov 2026): la reemplaza para siempre; la de 40.000 deja de existir (D91). |
 | R15-COBRANZA-FIN | Cobranza temporal: ¿hasta cuándo rige y a qué créditos aplica? | Decidida | Ronda 15 (18 nov 2026): permanente, para créditos vivos y futuros (D91). |
 | R16-PRIMERA-CUOTA-EXCEL | Primera cuota parcial: ¿el motor pasa a la lógica del Excel de Diego (cuota fija completa de capital más interés, interés y servicios por días, sin capital diferido, última cuota menor)? | Decidida | Documento del 19 nov 2026 (`logica para 1ra cuota parcial mejorado.xlsx`): cuota fija proporcional y recalculada desde la segunda (D90). |
-| R17-ESPIRAL-COBRANZA | Con D91, un cliente que tras un día de atraso paga solo la cuota exacta causa 25.000 cada semana y no sale de la mora: ¿es la intención? | Abierta | Pregunta R17-ESPIRAL-COBRANZA (ronda 17, 30 nov 2026), derivada de D91. Ejemplo del motor: 103 cargos (2.575.000), marca en la semana 14 y 5.130.501 pendientes al final. |
+| R17-ESPIRAL-COBRANZA | Con D91, un cliente que tras un día de atraso paga solo la cuota exacta causa 25.000 cada semana y no sale de la mora: ¿es la intención? | Reemplazada por R18-COBRANZA-DESDE-CUANDO | Reunión del 2 dic 2026 (Carlos Pareja): la cobranza se cobra solo por la cuota del periodo, sin acumular lo pendiente (D98). No cuenta en el total: la cuenta R18-COBRANZA-DESDE-CUANDO. Antes: pregunta R17-ESPIRAL-COBRANZA (ronda 17, 30 nov 2026), derivada de D91. Ejemplo del motor: 103 cargos (2.575.000), marca en la semana 14 y 5.130.501 pendientes al final. |
 | R17-PAGO-PERIODO | Un pago con fecha, ¿a qué periodo se asigna? | Abierta | Pregunta R17-PAGO-PERIODO (ronda 17), de la guía para consumidores del API. Supuesto de la guía: última cuota vencida a la fecha del pago, o adelanto de la siguiente si ya estaba pagada. |
 | R17-VARIOS-PAGOS-PERIODO | Varios pagos en un mismo periodo, ¿se suman o se aplica cada uno en su fecha? | Abierta | Pregunta R17-VARIOS-PAGOS-PERIODO (ronda 17), de la guía para consumidores del API. |
 
@@ -281,3 +281,20 @@ Hay 9 preguntas respondidas con salvedad que aún no cuentan como cerradas: PTOP
 1. Una regla pasa de abierta a decidida cuando se contesta su pregunta, se anota la fuente en `preguntas.ts` (`RESPONDIDAS_*`) y se actualiza esta tabla.
 2. Una pregunta contestada con «Respondo en el comentario» cuenta como respondida en el cuestionario, pero aquí solo pasa a decidida cuando alguien del equipo lee el comentario y lo resume como regla.
 3. Los porcentajes de esta tabla salen de contar los estados; la prueba `cuestionario.test.ts` verifica que cada pregunta del cuestionario aparezca aquí.
+
+## Ronda 18 · Abierta (6 dic 2026)
+
+Preguntas para Carlos tras la reunión del 2 de diciembre y la auditoría legal.
+
+| ID | Pregunta | Estado | Fuente y supuesto |
+|---|---|---|---|
+| R18-COBRANZA-DESDE-CUANDO | Cobranza de 25.000: ¿desde qué atraso se puede cobrar y qué gestión hay detrás? | Abierta | Pregunta R18-COBRANZA-DESDE-CUANDO (ronda 18, 6 dic 2026). Supuesto del motor: desde el primer periodo sin pago completo. |
+| R18-MORA-INICIO | Mora desde el día 1: ¿en qué fila del cronograma debe verse? | Abierta | Pregunta R18-MORA-INICIO (ronda 18, 6 dic 2026). Supuesto del motor: mora desde el día siguiente, visible en el periodo siguiente (D100, probado). |
+| R18-ACELERACION | Cláusula aceleratoria: ¿cuándo se da por vencido todo el plazo? | Abierta | Pregunta R18-ACELERACION (ronda 18, 6 dic 2026). Hoy sin cláusula (D100). |
+| R18-RETOMA-FASECOLDA | Retoma a Fasecolda × 65 %: si la moto vale más que la deuda, ¿qué se hace con el excedente? | Abierta | Pregunta R18-RETOMA-FASECOLDA (ronda 18, 6 dic 2026). Valor ya decidido en R4-PERITO; falta el excedente y el campo Fasecolda (D100). |
+| R18-CARTERA-PERDIDA | Cartera perdida: ¿cuándo se declara y qué asientos se hacen? | Abierta | Pregunta R18-CARTERA-PERDIDA (ronda 18, 6 dic 2026). Sin implementar: faltan criterio y asientos (D100). |
+| R18-IVA-COBRANZA | Cobranza de 25.000: ¿lleva IVA? | Abierta | Pregunta R18-IVA-COBRANZA (ronda 18, 6 dic 2026). Supuesto del motor: sin IVA (D101). |
+| R18-FONDO-USURA | Fondo de garantías: ¿existe el contrato de mandato que lo sustenta? | Abierta | Pregunta R18-FONDO-USURA (ronda 18, 6 dic 2026). Abierto: lo confirma un abogado (D101). |
+| R18-SERVICIOS-TRAS-PLAZO | Servicios después del plazo: ¿hasta cuándo se cobran? | Abierta | Pregunta R18-SERVICIOS-TRAS-PLAZO (ronda 18, 6 dic 2026). Supuesto del motor: mientras haya saldo (D76, D101). |
+| R18-SMMLV | Tope de 6 SMMLV: ¿cuál es el salario mínimo que debemos usar? | Abierta | Pregunta R18-SMMLV (ronda 18, 6 dic 2026). Valor sin verificar contra el decreto. |
+| R18-EXCEDENTE-ULTIMA-CUOTA | Si el cliente paga de más en la última cuota, ¿qué se hace con el excedente? | Abierta | Pregunta R18-EXCEDENTE-ULTIMA-CUOTA (ronda 18, 6 dic 2026). Supuesto del motor: cuenta por pagar íntegra (R8, probado el 6 dic). |
