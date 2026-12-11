@@ -53,7 +53,8 @@ class PerfilesReglasSnapshotTest {
             "cobranzaPorCuotaAtrasada=0",
             "baseDiasAnio=365",
             "alcanceCobranzaPorCuota=CUOTA_DEL_PERIODO",
-            "contadorVencidasPorCociente=false");
+            "contadorVencidasPorCociente=false",
+            "cobranzaDesdeDiaSiguiente=false");
 
     private static final List<String> NEGOCIO = List.of(
             "prelacion=SERVICIOS_ANTES_DE_CAPITAL",
@@ -92,7 +93,8 @@ class PerfilesReglasSnapshotTest {
             "cobranzaPorCuotaAtrasada=25000",
             "baseDiasAnio=365",
             "alcanceCobranzaPorCuota=CUOTA_DEL_PERIODO",
-            "contadorVencidasPorCociente=true");
+            "contadorVencidasPorCociente=true",
+            "cobranzaDesdeDiaSiguiente=true");
 
     /** clave=valor en el orden de los componentes del record; BigDecimal con su escala (toPlainString). */
     private static List<String> valores(ReglasNegocio r) throws ReflectiveOperationException {

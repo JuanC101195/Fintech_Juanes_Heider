@@ -38,6 +38,11 @@ final class EstadoCorrida {
      * recoge la última cuota del plan. Cero si no aplica.
      */
     BigDecimal capitalSinInteres = CERO;
+    /**
+     * R18-COBRANZA-DESDE-CUANDO (D102): cargo de cobranza de la cuota que venció atrasada en el periodo anterior y que se causa
+     * en la fila del periodo siguiente (desde el día siguiente al vencimiento). Cero si no hay.
+     */
+    BigDecimal cobranzaDiferida = CERO;
     /** Lo que el abono extra o el prepago de la semana pagó de pendientes (A4). */
     DeudaExtinguida pendientesPagadosExtra = DeudaExtinguida.NINGUNA;
     BigDecimal interesPrepago = CERO;
@@ -80,6 +85,7 @@ final class EstadoCorrida {
         this.saldo = i.saldo();
         this.saldoPlan = i.saldoPlan();
         this.capitalSinInteres = i.capitalSinInteres();
+        this.cobranzaDiferida = i.cobranzaDiferida();
         this.cuotasVigentes = i.cuotasVigentes();
         this.capitalVencido = i.capitalVencido();
         this.cxcInteres = i.cxcInteres();

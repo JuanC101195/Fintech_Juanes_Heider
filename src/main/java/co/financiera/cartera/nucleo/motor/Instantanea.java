@@ -39,6 +39,8 @@ import java.util.Objects;
  * @param usuraPorAplicar         usura publicada en este periodo que rige desde la cuota siguiente, o {@code null}
  * @param capitalSinInteres       R13-PRIMERA-CUOTA-INTERES (D84): capital que la primera cuota prorrateada no cobró y que no
  *                                causa interés hasta la última cuota; cero si no aplica
+ * @param cobranzaDiferida        R18-COBRANZA-DESDE-CUANDO (D102): cargo de cobranza de la cuota atrasada del periodo anterior que se
+ *                                causa en el periodo siguiente; cero si no hay
  */
 public record Instantanea(
         int periodo,
@@ -62,7 +64,8 @@ public record Instantanea(
         Servicios recaudadoDelMes,
         BigDecimal usuraPorAplicar,
         boolean marcadoParaRecuperacion,
-        BigDecimal capitalSinInteres) {
+        BigDecimal capitalSinInteres,
+        BigDecimal cobranzaDiferida) {
 
     public Instantanea {
         if (periodo < 0) {
@@ -84,6 +87,7 @@ public record Instantanea(
         Objects.requireNonNull(cxcServicios, "cxcServicios");
         Objects.requireNonNull(recaudadoDelMes, "recaudadoDelMes");
         Objects.requireNonNull(capitalSinInteres, "capitalSinInteres");
+        Objects.requireNonNull(cobranzaDiferida, "cobranzaDiferida");
         if (calendario != null && calendario.periodicidad() != parametros.periodicidad()) {
             throw new IllegalArgumentException("El calendario es " + calendario.periodicidad().adjetivo()
                     + " y el crédito " + parametros.periodicidad().adjetivo());
@@ -94,7 +98,7 @@ public record Instantanea(
     public Instantanea conVersionReglas(String version) {
         return new Instantanea(periodo, terminado, version, operacion, parametros, cobranzaActiva, calendario, tasas, cuota,
                 saldo, saldoPlan, capitalVencido, cxcInteres, cxcMora, cxcCobranza, cxcServicios, cuotasVigentes,
-                cuotasVencidas, recaudadoDelMes, usuraPorAplicar, marcadoParaRecuperacion, capitalSinInteres);
+                cuotasVencidas, recaudadoDelMes, usuraPorAplicar, marcadoParaRecuperacion, capitalSinInteres, cobranzaDiferida);
     }
 
     /**
@@ -113,7 +117,7 @@ public record Instantanea(
         }
         return new Instantanea(periodo, terminado, versionReglas, operacion, parametros, cobranzaActiva, calendario, tasas,
                 cuota, saldo, saldoPlan, capitalVencido, cxcInteres, cxcMora, cxcCobranza, cxcServicios, cuotasVigentes,
-                cuotasVencidas, recaudadoDelMes, usuraEA, marcadoParaRecuperacion, capitalSinInteres);
+                cuotasVencidas, recaudadoDelMes, usuraEA, marcadoParaRecuperacion, capitalSinInteres, cobranzaDiferida);
     }
 
     /** El escenario base del crédito (sin instrucciones) con el perfil de reglas que se pasa aparte. */

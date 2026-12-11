@@ -70,8 +70,9 @@ public class ServicioCartera {
         Perfil perfil = perfil(c.perfilReglas(), Perfil.NEGOCIO);
         ParametrosProducto p = ValidadorCredito.parametros(c, perfiles.reglas(perfil));
         Operacion o = ValidadorCredito.operacion(c);
-        ValidadorCredito.topeCreditoPopular(ValidadorCredito.linea(c), perfil == Perfil.NEGOCIO, o);
         FechasCredito fechas = FechasCredito.de(c, p.periodicidad());
+        ValidadorCredito.topeCreditoPopular(ValidadorCredito.linea(c), perfil == Perfil.NEGOCIO, o,
+                fechas == null ? null : fechas.desembolso().getYear());
         // Con NEGOCIO y fechas, sin tasaEA en el request, el crédito se origina con la usura certificada del mes del
         // desembolso; con EXCEL o sin fechas, con la de la línea (la del Excel).
         TasaCredito.Resuelta tasa = TasaCredito.resolver(c, ValidadorCredito.linea(c),

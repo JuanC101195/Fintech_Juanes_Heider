@@ -129,7 +129,10 @@ final class CatalogoServicio {
                     "D91 / R15-COBRANZA-CUOTA"),
             new ClaveDto("contadorVencidasPorCociente",
                     "Si las cuotas vencidas se miden como saldo en mora ÷ cuota total (una sola medida para el contador, la marca y la cobranza) en vez de contar periodos atrasados",
-                    "D92 / R14-MARCA-SEMANAS"));
+                    "D92 / R14-MARCA-SEMANAS"),
+            new ClaveDto("cobranzaDesdeDiaSiguiente",
+                    "Si el cargo de cobranza por cuota atrasada se causa desde el día siguiente al vencimiento, junto con la mora (en la fila del periodo siguiente), en vez de en la fila del vencimiento",
+                    "D102 / R18-COBRANZA-DESDE-CUANDO"));
 
     private final PerfilesReglas perfiles;
 

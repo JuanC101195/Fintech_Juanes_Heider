@@ -101,7 +101,7 @@ class CarteraControllerTest {
                     .andExpect(jsonPath("$.perfiles.EXCEL.plazoLimiteMeses").value(org.hamcrest.Matchers.nullValue()))
                     .andExpect(jsonPath("$.perfiles.NEGOCIO.modalidadUsura").value("MISMA_CUOTA"))
                     .andExpect(jsonPath("$.perfiles.NEGOCIO.margenUsura").value("1"))
-                    .andExpect(jsonPath("$.claves", hasSize(36)))
+                    .andExpect(jsonPath("$.claves", hasSize(37)))
                     .andExpect(jsonPath("$.claves[0].clave").value("prelacion"))
                     .andExpect(jsonPath("$.archivoNegocio").value("config/reglas-negocio.properties"));
         }
@@ -287,9 +287,11 @@ class CarteraControllerTest {
             // al iniciar la 41 y la 42 el saldo en mora no supera 2 cuotas totales, así que no hay cobranza (−2 × 40.000);
             // el resto, menos de un peso, son residuos del redondeo al peso: 462.575,83 → 501.831,83. Ronda 15 (D88, D89): las
             // semanas 40 a 42 causan el cargo temporal de 25.000 cada una (+75.000) y la base 360 sube la cuota semanal
-            // (+1.714,16 en las tres): 501.831,83 → 578.545,99; reunión 2-dic-2026: base 365 otra vez (−1.714,16) → 576.831,83.
+            // (+1.714,16 en las tres): 501.831,83 → 578.545,99; reunión 2-dic-2026: base 365 otra vez (−1.714,16) → 576.831,83. Ronda 18 (D102): el
+            // cargo de la semana 42 se causa desde el día siguiente (en la 43), así que el abono de la 42 paga 25.000 menos
+            // de pendientes: 576.831,83 → 551.831,83.
             assertThat(new BigDecimal(semana.get("pendientesPagadosExtra").get("total").asString()))
-                    .isCloseTo(new BigDecimal("576831.83"), org.assertj.core.data.Offset.offset(BigDecimal.ONE));
+                    .isCloseTo(new BigDecimal("551831.83"), org.assertj.core.data.Offset.offset(BigDecimal.ONE));
             assertThat(semana.get("estado").asString()).isEqualTo("VIGENTE_AL_DIA");
             // Ronda 10: el abono paga 39.256 más de pendientes y va menos a capital: el crédito termina un periodo después.
             // Ronda 15: los 75.000 del cargo temporal y la base 360 lo corren un periodo más (86 → 87).
