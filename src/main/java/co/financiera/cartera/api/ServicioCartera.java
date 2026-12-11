@@ -107,6 +107,7 @@ public class ServicioCartera {
             porConfirmar.add(p.periodicidad().name() + ": " + p.periodosPorAnio() + " periodos/año por confirmar con Diego");
         }
         tasa.aviso().ifPresent(porConfirmar::add);
+        avisoTirSobreUsura(fechas, tasa, o, movs).ifPresent(porConfirmar::add);
         ResumenSimulacion resumen = new ResumenSimulacion(ValidadorCredito.linea(c).name(), perfil.name(), texto(o.montoFinanciado()),
                 texto(p.tasaEA()), texto(Tasas.de(p, perfiles.reglas(perfil).baseDiasAnio()).periodica()), p.numeroCuotas(), texto(regular.cuotaFinanciera()),
                 texto(regular.serviciosCausados().total()),
@@ -114,6 +115,33 @@ public class ServicioCartera {
                 texto(totalIntereses), texto(totalServicios), p.periodicidad().name(), List.copyOf(porConfirmar), prorrateo,
                 tasa.origen());
         return new SimulacionResponse(resumen, plan);
+    }
+
+    /**
+     * Auditoría 2, hallazgo 2: la usura se compara con la EA pactada, pero lo que paga el cliente por capital e interés,
+     * a días reales, puede costar más (primera cuota corta, base 360). Si esa TIR supera la usura certificada se avisa
+     * en {@code porConfirmar}; no rechaza el crédito (eso es decisión de negocio).
+     */
+    private static java.util.Optional<String> avisoTirSobreUsura(FechasCredito fechas, TasaCredito.Resuelta tasa,
+            Operacion o, List<Movimiento> movs) {
+        if (fechas == null || tasa.origen().usuraEA() == null) {
+            return java.util.Optional.empty();
+        }
+        List<TirEfectiva.Flujo> pagos = new ArrayList<>();
+        for (Movimiento m : movs) {
+            if (m.periodo() >= 1) {
+                pagos.add(new TirEfectiva.Flujo(fechas.calendario().vencimiento(m.periodo()),
+                        m.pagoCapital().add(m.pagoInteresCorriente()).doubleValue()));
+            }
+        }
+        double tir = TirEfectiva.calcular(fechas.desembolso(), o.montoFinanciado().doubleValue(), pagos);
+        double usura = new BigDecimal(tasa.origen().usuraEA()).doubleValue();
+        if (Double.isNaN(tir) || tir <= usura + 1e-9) {
+            return java.util.Optional.empty();
+        }
+        return java.util.Optional.of(String.format(java.util.Locale.ROOT,
+                "usura: la TIR real de capital e interés a días reales es %.4f y supera la usura certificada de %s;"
+                        + " revise la tasaEA o las fechas antes de originar", tir, tasa.origen().usuraEA()));
     }
 
     // ---------------------------------------------------------------- Escenarios y casos
