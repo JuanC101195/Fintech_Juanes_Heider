@@ -20,7 +20,7 @@ describe('preguntas', () => {
     expect(RESPONDIDAS.length + PREGUNTAS.length).toBe(TODAS.length)
     expect(RESPONDIDAS.map((p) => p.id)).toEqual(expect.arrayContaining(['P1', 'P7', 'A1', 'A2', 'C4', 'PTOPE', 'S3', 'X4']))
     for (const p of PREGUNTAS) expect(p.respondida, p.id).toBeUndefined()
-    for (const p of RESPONDIDAS) expect(p.respondida!.referencia, p.id).toMatch(/^(P-\d{2}|Excel|Respuestas 20 oct|Ronda 3|Ronda 4|Ronda 5|Ronda 6|Ronda 7|Ronda 8|Ronda 9|Rondas 10 y 11|Ronda 12|Ronda 13|Rondas 14 y 15|Reunión 2 dic|Ronda 18|Documento 19 nov|Documento 22 oct)/)
+    for (const p of RESPONDIDAS) expect(p.respondida!.referencia, p.id).toMatch(/^(P-\d{2}|Excel|Respuestas 20 oct|Ronda 3|Ronda 4|Ronda 5|Ronda 6|Ronda 7|Ronda 8|Ronda 9|Rondas 10 y 11|Ronda 12|Ronda 13|Rondas 14 y 15|Reunión 2 dic|Ronda 18|Ronda 19|Documento 19 nov|Documento 22 oct)/)
     for (const b of BLOQUES_ABIERTOS) expect(PREGUNTAS.some((p) => p.bloque === b), b).toBe(true)
     expect(BLOQUES_ABIERTOS.every((b) => (BLOQUES as readonly string[]).includes(b))).toBe(true)
   })
@@ -90,7 +90,7 @@ describe('preguntas', () => {
     expect(TODAS.find((p) => p.id === 'R10-PERIODO-ATRASADO')!.respondida!.nota).toBeUndefined()
     expect(TODAS.find((p) => p.id === 'R11-SEGUROS-TRAS-SUSPENSION')!.respondida!.nota).toBeUndefined()
 
-    expect(PREGUNTAS.map((p) => p.id).sort()).toEqual(['R19-ACELERACION-CUOTAS', 'R19-CARTERA-PERDIDA-COBRO-FONDO', 'R19-CARTERA-PERDIDA-POLITICA', 'R19-EXCEDENTE-DEVOLUCION', 'R19-HOLGURA-DIAS', 'R19-IVA-COBRANZA', 'R19-RESIDUO-TRAS-PLAZO', 'R19-SERVICIOS-TERCEROS'])
+    expect(PREGUNTAS.map((p) => p.id).sort()).toEqual(['R20-ACELERACION-FECHA', 'R20-EXCEDENTE-DIAS'])
     for (const p of PREGUNTAS) expect(p.opciones.filter((o) => o.codigo !== CODIGO_PENDIENTE).length, p.id).toBeGreaterThanOrEqual(2)
   })
 
@@ -142,6 +142,18 @@ describe('preguntas', () => {
     expect(q('R19-IVA-COBRANZA').contexto).toContain('29.750')
     // Ninguna produce ajustes todavía: la respuesta decide qué se implementa.
     for (const p of TODAS.filter((x) => x.id.startsWith('R19-'))) expect(p.opciones.every((o) => !o.ajustes), p.id).toBe(true)
+  })
+
+  it('la ronda 20 repregunta la aceleratoria y los días de devolución que Carlos dejó abiertos en la ronda 19', () => {
+    const q = (id: string) => TODAS.find((p) => p.id === id)!
+    const cod = (id: string) => q(id).opciones.map((o) => o.codigo).filter((c) => c !== CODIGO_PENDIENTE)
+    expect(TODAS.filter((x) => x.id.startsWith('R20-'))).toHaveLength(2)
+    expect(q('R19-ACELERACION-CUOTAS').respondida!.reemplazadaPor).toBe('R20-ACELERACION-FECHA')
+    expect(q('R19-EXCEDENTE-DEVOLUCION').respondida!.reemplazadaPor).toBe('R20-EXCEDENTE-DIAS')
+    expect(q('R19-RESIDUO-TRAS-PLAZO').respondida!.fecha).toBe('11 dic 2026')
+    expect(cod('R20-ACELERACION-FECHA')).toEqual(['automatica-dia-1', 'automatica-n-dias', 'decision-registrada', 'otro'])
+    expect(cod('R20-EXCEDENTE-DIAS')).toEqual(['dias-calendario', 'dias-habiles', 'sin-plazo-por-ahora', 'otro'])
+    for (const p of TODAS.filter((x) => x.id.startsWith('R20-'))) expect(p.opciones.every((o) => !o.ajustes), p.id).toBe(true)
   })
 
   it('la ronda 11 pregunta los seguros tras la suspensión, la base del 0,3 %, su periodización y la contabilidad del seguro y el IVA', () => {
@@ -299,7 +311,7 @@ describe('preguntas', () => {
 
   it('las reemplazadas apuntan a una pregunta que existe y las que esperan un documento no se vuelven a preguntar', () => {
     const reemplazadas = RESPONDIDAS.filter((p) => p.respondida!.reemplazadaPor)
-    expect(reemplazadas.map((p) => p.id).sort()).toEqual(['A3', 'C5', 'CON-4', 'P5-LIMITE-DESDE', 'PPER-1', 'R11-CONTABILIDAD-SEGURO-IVA', 'R13-SERVICIOS-CIERRE-ASIENTO', 'R14-SERVICIOS-CIERRE', 'R17-ESPIRAL-COBRANZA', 'R17-SERVICIOS-CIERRE', 'R18-ACELERACION', 'R18-CARTERA-PERDIDA', 'R18-IVA-COBRANZA', 'R2', 'R4-CASO13', 'R6-COBRANZA-ACTIVA', 'R6-RECUP-VS-CASO11', 'REC-6', 'ROL-1', 'T5', 'USU-3', 'USU-8'])
+    expect(reemplazadas.map((p) => p.id).sort()).toEqual(['A3', 'C5', 'CON-4', 'P5-LIMITE-DESDE', 'PPER-1', 'R11-CONTABILIDAD-SEGURO-IVA', 'R13-SERVICIOS-CIERRE-ASIENTO', 'R14-SERVICIOS-CIERRE', 'R17-ESPIRAL-COBRANZA', 'R17-SERVICIOS-CIERRE', 'R18-ACELERACION', 'R18-CARTERA-PERDIDA', 'R18-IVA-COBRANZA', 'R19-ACELERACION-CUOTAS', 'R19-EXCEDENTE-DEVOLUCION', 'R2', 'R4-CASO13', 'R6-COBRANZA-ACTIVA', 'R6-RECUP-VS-CASO11', 'REC-6', 'ROL-1', 'T5', 'USU-3', 'USU-8'])
     for (const p of reemplazadas) expect(TODAS.map((x) => x.id), p.id).toContain(p.respondida!.reemplazadaPor)
     for (const id of ['COB-1', 'COB-2', 'COB-3', 'PPER-8', 'CON-1']) {
       expect(RESPONDIDAS.find((p) => p.id === id)!.respondida!.nota, id).toMatch(/^Pendiente: /)
@@ -395,7 +407,7 @@ describe('respuestas', () => {
   })
 
   it('cuenta el avance', () => {
-    expect(avance({ 'R19-SERVICIOS-TERCEROS': { codigo: 'solo-lo-recaudado' }, 'R19-IVA-COBRANZA': { comentario: 'Depende de la política' }, 'R4-T5': { comentario: 'No cuenta' } }).completas).toBe(2)
+    expect(avance({ 'R20-EXCEDENTE-DIAS': { codigo: 'sin-plazo-por-ahora' }, 'R20-ACELERACION-FECHA': { comentario: 'Depende de la política' }, 'R4-T5': { comentario: 'No cuenta' } }).completas).toBe(2)
     expect(avance({}).total).toBe(PREGUNTAS.length)
     // Lo que ya respondió negocio no cuenta en el avance.
     expect(avance({ P1: { codigo: 'servicios-antes' } }).completas).toBe(0)
@@ -405,7 +417,7 @@ describe('respuestas', () => {
 describe('guardado en la nube', () => {
   const estado: Estado = {
     respondente: { nombre: 'Diego González', cargo: 'Dueño de producto' },
-    respuestas: { 'R19-SERVICIOS-TERCEROS': { codigo: 'otro', texto: 'Comité trimestral' }, 'R19-IVA-COBRANZA': { comentario: 'Así' } },
+    respuestas: { 'R20-EXCEDENTE-DIAS': { codigo: 'otro', texto: 'Comité trimestral' }, 'R20-ACELERACION-FECHA': { comentario: 'Así' } },
   }
 
   it('guarda las mismas filas que lee el importador', () => {
@@ -415,9 +427,9 @@ describe('guardado en la nube', () => {
     expect(JSON.parse(e.encabezados)).toEqual([...ENCABEZADOS])
     const filas: (string | number)[][] = JSON.parse(e.filas)
     expect(filas).toHaveLength(PREGUNTAS.length)
-    expect(filas.find((f) => f[0] === 'R19-SERVICIOS-TERCEROS')).toContain('Comité trimestral')
-    expect(filas.find((f) => f[0] === 'R19-IVA-COBRANZA')).toContain('Así')
-    expect(filas.find((f) => f[0] === 'R19-IVA-COBRANZA')![10]).toBe('Sí')
+    expect(filas.find((f) => f[0] === 'R20-EXCEDENTE-DIAS')).toContain('Comité trimestral')
+    expect(filas.find((f) => f[0] === 'R20-ACELERACION-FECHA')).toContain('Así')
+    expect(filas.find((f) => f[0] === 'R20-ACELERACION-FECHA')![10]).toBe('Sí')
   })
 
   it('manda la fila a la tabla y avisa si falla', async () => {
@@ -449,8 +461,8 @@ describe('exportación a Excel', () => {
     const estado: Estado = {
       respondente: { nombre: 'Diego González', cargo: 'Dueño de producto' },
       respuestas: {
-        'R19-IVA-COBRANZA': { codigo: 'sin-iva', comentario: 'Así lo hacemos hoy' },
-        'R19-SERVICIOS-TERCEROS': { codigo: 'otro', texto: 'Comité trimestral' },
+        'R20-ACELERACION-FECHA': { codigo: 'decision-registrada', comentario: 'Así lo hacemos hoy' },
+        'R20-EXCEDENTE-DIAS': { codigo: 'otro', texto: 'Comité trimestral' },
       },
     }
     const libro = await construirLibro(estado, new Date('2026-10-08T10:00:00'))
@@ -469,14 +481,14 @@ describe('exportación a Excel', () => {
       })
       return encontrada!
     }
-    expect(fila('R19-IVA-COBRANZA').getCell(4).value).toBe('sin-iva')
-    expect(fila('R19-IVA-COBRANZA').getCell(9).value).toBe('Así lo hacemos hoy')
+    expect(fila('R20-ACELERACION-FECHA').getCell(4).value).toBe('decision-registrada')
+    expect(fila('R20-ACELERACION-FECHA').getCell(9).value).toBe('Así lo hacemos hoy')
     // Las ya respondidas no van en la hoja.
     expect(fila('P1')).toBeUndefined()
     expect(fila('R4-QUIN')).toBeUndefined()
-    expect(fila('R19-SERVICIOS-TERCEROS').getCell(8).value).toBe('Comité trimestral')
-    expect(fila('R19-SERVICIOS-TERCEROS').getCell(11).value).toBe('Sí')
-    expect(fila('R19-IVA-COBRANZA').getCell(11).value).toBe('Sí')
+    expect(fila('R20-EXCEDENTE-DIAS').getCell(8).value).toBe('Comité trimestral')
+    expect(fila('R20-EXCEDENTE-DIAS').getCell(11).value).toBe('Sí')
+    expect(fila('R20-ACELERACION-FECHA').getCell(11).value).toBe('Sí')
 
     const efecto = leido.getWorksheet('Efecto de lo elegido')!
     expect(efecto.rowCount).toBe(1)

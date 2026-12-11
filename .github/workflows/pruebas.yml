@@ -54,8 +54,19 @@ jobs:
           done
           exit 1
 
+      # repo.maven.apache.org a veces responde 429 (Too Many Requests) o corta la descarga de un plugin: no es el
+      # código. Solo en ese caso se repite (hasta 4 veces); un fallo de pruebas o de compilación falla de una vez.
       - name: Pruebas del motor con cobertura
-        run: chmod +x mvnw && ./mvnw -B --no-transfer-progress verify
+        run: |
+          chmod +x mvnw
+          for i in 1 2 3 4; do
+            ./mvnw -B --no-transfer-progress verify 2>&1 | tee "$RUNNER_TEMP/maven.log"
+            [ "${PIPESTATUS[0]}" -eq 0 ] && exit 0
+            grep -qE "status code: 429|Could not transfer artifact|Failed to collect dependencies" "$RUNNER_TEMP/maven.log" || exit 1
+            echo "Intento $i: falló la descarga de dependencias, no el código; reintento en $((i * 20)) s"
+            sleep $((i * 20))
+          done
+          exit 1
 
       # Los ejemplos de docs/api-ejemplos se comparan, no se reescriben: si el motor cambió, la prueba falla y pide
       # -Dregenerar=true. Este paso confirma que la corrida no ensució el árbol de trabajo.

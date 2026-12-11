@@ -48,29 +48,26 @@ for (const [nombre, ancho, alto] of [['celular', 360, 780], ['escritorio', 1280,
   await page.goto(archivo)
   await page.getByLabel('Nombre de quien responde').fill('Diego González')
   await page.getByRole('radio', { name: /Respondo en el comentario/ }).first().check()
-  await page.getByLabel('Comentario de la pregunta R19-ACELERACION-CUOTAS', { exact: true }).fill('Lo decide el director financiero')
+  await page.getByLabel('Comentario de la pregunta R20-ACELERACION-FECHA', { exact: true }).fill('Lo decide el director financiero')
   const p = await problemas(page)
   console.log(`${nombre}: problemas de diseño ${JSON.stringify(p)} · errores JS ${errores.length}`)
   fallas += p.length + errores.length
   await page.screenshot({ path: path.join(salida, `cuestionario-${nombre}.png`), fullPage: true })
 
   if (nombre === 'escritorio') {
-    // Una pregunta con solo comentario, sin escoger opción, también se guarda como completa (R19-ACELERACION-CUOTAS, arriba).
+    // Una pregunta con solo comentario, sin escoger opción, también se guarda como completa (R20-ACELERACION-FECHA, arriba).
     await page.screenshot({ path: path.join(salida, 'cuestionario-comentario.png'), fullPage: true })
-    // La ronda 19 (R19-SERVICIOS-TERCEROS) aparece en su bloque (Contabilidad) y se puede responder escogiendo una opción.
+    // La ronda 20 (R20-EXCEDENTE-DIAS) aparece en su bloque (Contabilidad) y se puede responder escogiendo una opción.
     await page.getByRole('navigation', { name: 'Bloques de preguntas' }).getByRole('button', { name: /Contabilidad/ }).click()
-    await page.getByRole('radio', { name: /No se causan: solo se registra lo recaudado/i }).check()
-    // R19-HOLGURA-DIAS (Pagos, mora y cobranza) se responde escogiendo una opción.
-    await page.getByRole('navigation', { name: 'Bloques de preguntas' }).getByRole('button', { name: /Pagos, mora/ }).click()
-    await page.getByRole('radio', { name: /Sin holgura: mora y cobranza desde el día siguiente/i }).check()
-    // R19-ACELERACION-CUOTAS (Pagos, mora y cobranza) queda respondida solo con el comentario escrito arriba.
+    await page.getByRole('radio', { name: /Sin plazo en el motor por ahora/i }).check()
+    // R20-ACELERACION-FECHA (Pagos, mora y cobranza) queda respondida solo con el comentario escrito arriba.
     await page.getByRole('button', { name: 'Enviar respuestas', exact: true }).click()
     await page.getByText(/¡Recibidas!/).waitFor({ timeout: 10000 })
     const ultimo = enviados.at(-1)
     const filas = JSON.parse(ultimo.filas).filter((f) => f[3]).map((f) => [f[0], f[3], f[5], f[9]].join(' | '))
     console.log(`Guardados en la nube: ${enviados.length} (último final=${ultimo.final}, ${ultimo.completas} de ${ultimo.total})`)
     console.log(filas.join('\n'))
-    if (filas.length !== 3 || ultimo.completas !== 3 || !ultimo.final) fallas++
+    if (filas.length !== 2 || ultimo.completas !== 2 || !ultimo.final) fallas++
   }
   await contexto.close()
 }
