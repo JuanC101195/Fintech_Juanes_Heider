@@ -28,6 +28,8 @@ Lo que quedó abierto en la reunión del 2 de diciembre con Carlos Pareja (D95 a
 | R19-SERVICIOS-TERCEROS | Servicios de terceros: ¿se causan o solo se reconoce lo recaudado? | (a) Se causan y lo no recaudado se extingue (lo que hace el motor). (b) Solo lo recaudado, como pasivo para terceros. (c) Según el contrato de cada tercero. (d) Otro. |
 | R19-EXCEDENTE-DEVOLUCION | Excedentes por devolver: ¿plazo y varias operaciones? | (a) Solo cuenta por pagar (lo que hace el motor). (b) Con plazo máximo de devolución. (c) Con varias operaciones, aplicar a las vigentes. (d) Otra. |
 | R19-RESIDUO-TRAS-PLAZO | Deuda sin cobrar al llegar al plazo límite: ¿qué hace el motor? | (a) Sigue generando periodos hasta saldar. (b) Pasa a recuperación. (c) Cartera perdida y cobro al fondo. (d) Queda como hoy. (e) Otra. |
+| R20-ACELERACION-FECHA | Cláusula aceleratoria: ¿desde qué momento se ejerce? | (a) Automática desde el primer día de mora. (b) Automática a N días de mora. (c) Solo con decisión registrada y fecha. (d) Otra. |
+| R20-EXCEDENTE-DIAS | Excedentes por devolver: ¿en cuántos días? | (a) Días calendario. (b) Días hábiles. (c) Sin plazo por ahora. (d) Otra. |
 
 ## Ronda 17 · Abierta (30 nov 2026)
 

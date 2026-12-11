@@ -2892,7 +2892,52 @@ const RONDA_19B: Pregunta[] = [
   },
 ]
 
-export const TODAS: Pregunta[] = [...BASE, ...RONDA_3, ...RONDA_4, ...RONDA_5, ...RONDA_6, ...RONDA_7, ...RONDA_8, ...RONDA_9, ...RONDA_10, ...RONDA_11, ...RONDA_12, ...RONDA_13, ...RONDA_14, ...RONDA_15, ...RONDA_16, ...RONDA_17, ...RONDA_18, ...RONDA_19, ...RONDA_19B].map((p) => {
+const RONDA_20: Pregunta[] = [
+  {
+    id: 'R20-ACELERACION-FECHA',
+    bloque: PAGOS,
+    titulo: 'Cláusula aceleratoria: ¿desde qué momento se ejerce?',
+    contexto:
+      'En la ronda 19 usted marcó «desde el primer día de mora, sobre el 100 % del capital» y aclaró que debe definirse internamente a partir de cuándo y documentarse en el contrato de crédito. Para programarla el motor necesita una sola regla. Dos aclaraciones: (1) sobre el 100 % del capital la mora sube mucho (la auditoría ya encontró mora implícita sobre la usura en 31 de 222 simulaciones sin cláusula), así que conviene saber con qué condición se aplica; (2) el Código General del Proceso (art. 431) pide precisar desde qué fecha se ejerce, por eso hay una opción de decisión registrada con fecha. Hoy el motor no tiene la cláusula y no la aplica hasta tener esta respuesta.',
+    excelHoy: 'El Excel no tiene cláusula aceleratoria.',
+    opciones: [
+      { codigo: 'automatica-dia-1', texto: 'Automática desde el primer día de mora, sobre el 100 % del capital' },
+      { codigo: 'automatica-n-dias', texto: 'Automática al llegar a un número de días de mora', detalle: 'Indique cuántos días.', pideTexto: true },
+      { codigo: 'decision-registrada', texto: 'Solo cuando una persona la ejerce y registra la fecha; la mora sobre el 100 % corre desde esa fecha' },
+      { codigo: 'otro', texto: 'Otra regla', pideTexto: true },
+    ],
+  },
+  {
+    id: 'R20-EXCEDENTE-DIAS',
+    bloque: CONTABILIDAD,
+    titulo: 'Excedentes por devolver: ¿en cuántos días se le devuelven al cliente?',
+    contexto:
+      'En la ronda 19 usted marcó una cuenta por pagar con plazo máximo de devolución y dejó los días pendientes de definir. El excedente de la última cuota y el de la retoma (cuando la moto vale más que la deuda) quedan hoy como cuenta por pagar al cliente, íntegros y sin plazo. Con un plazo el motor puede marcar cuándo vence esa cuenta y avisar si se pasa.',
+    excelHoy: 'El Excel no tiene excedentes por devolver.',
+    opciones: [
+      { codigo: 'dias-calendario', texto: 'Un número de días calendario desde que se genera el excedente', detalle: 'Indique cuántos días.', pideTexto: true },
+      { codigo: 'dias-habiles', texto: 'Un número de días hábiles desde que se genera el excedente', detalle: 'Indique cuántos días.', pideTexto: true },
+      { codigo: 'sin-plazo-por-ahora', texto: 'Sin plazo en el motor por ahora: queda como cuenta por pagar' },
+      { codigo: 'otro', texto: 'Otra regla', pideTexto: true },
+    ],
+  },
+]
+
+// Respuestas de Carlos Pareja a la ronda 19 (11 de diciembre de 2026, 13:57): D106.
+const REF_R19 = 'Ronda 19 (11 dic)'
+const RESPONDIDAS_11_DIC: Record<string, Omit<Respondida, 'fecha'>> = {
+  'R19-ACELERACION-CUOTAS': { referencia: REF_R19, reemplazadaPor: 'R20-ACELERACION-FECHA', nota: 'Marcó «desde el primer día de mora» pero dijo que debe definirse internamente a partir de cuándo y documentarse en el contrato: se repregunta el momento (R20-ACELERACION-FECHA).', respuesta: 'Desde el primer día de mora, sobre el 100 % del capital; el momento exacto lo define la financiera y va en el contrato.' },
+  'R19-HOLGURA-DIAS': { referencia: REF_R19, respuesta: 'No es obligatoria; puede definirse como estrategia de recuperación. El motor sigue sin holgura (D106).' },
+  'R19-CARTERA-PERDIDA-POLITICA': { referencia: REF_R19, nota: 'Falta la política interna de la financiera; el motor no declara cartera perdida.', respuesta: 'Pendiente de definición por la financiera.' },
+  'R19-CARTERA-PERDIDA-COBRO-FONDO': { referencia: REF_R19, nota: 'Se programa cuando exista la política de declaración (R19-CARTERA-PERDIDA-POLITICA).', respuesta: 'Todo lo adeudado (capital, intereses corrientes y de mora, cobranza y demás cargos) restando el valor de retoma de la moto si existe.' },
+  'R19-IVA-COBRANZA': { referencia: REF_R19, nota: 'Se cierra con la respuesta de Diego y del contador; hoy la cobranza va sin IVA.', respuesta: 'Aún sin verificar con el contador; pendiente de validación con Diego.' },
+  'R19-SERVICIOS-TERCEROS': { referencia: REF_R19, nota: 'El tratamiento contable espera los contratos de cada tercero.', respuesta: 'Depende del contrato de cada tercero; pendiente de definición contractual con cada proveedor.' },
+  'R19-EXCEDENTE-DEVOLUCION': { referencia: REF_R19, reemplazadaPor: 'R20-EXCEDENTE-DIAS', nota: 'Marcó plazo máximo pero dejó los días pendientes: R20-EXCEDENTE-DIAS.', respuesta: 'Cuenta por pagar con un plazo máximo de devolución; los días están pendientes de definir.' },
+  'R19-RESIDUO-TRAS-PLAZO': { referencia: REF_R19, respuesta: 'Queda como hoy: EN_MORA con residuo, sin más periodos (D106).' },
+}
+
+export const TODAS: Pregunta[] = [...BASE, ...RONDA_3, ...RONDA_4, ...RONDA_5, ...RONDA_6, ...RONDA_7, ...RONDA_8, ...RONDA_9, ...RONDA_10, ...RONDA_11, ...RONDA_12, ...RONDA_13, ...RONDA_14, ...RONDA_15, ...RONDA_16, ...RONDA_17, ...RONDA_18, ...RONDA_19, ...RONDA_19B, ...RONDA_20].map((p) => {
+  if (RESPONDIDAS_11_DIC[p.id]) return { ...p, respondida: { fecha: '11 dic 2026', ...RESPONDIDAS_11_DIC[p.id] } }
   if (RESPONDIDAS_10_DIC[p.id]) return { ...p, respondida: { fecha: '10 dic 2026', ...RESPONDIDAS_10_DIC[p.id] } }
   if (RESPONDIDAS_2_DIC[p.id]) return { ...p, respondida: { fecha: '2 dic 2026', ...RESPONDIDAS_2_DIC[p.id] } }
   if (RESPONDIDAS_19_NOV[p.id]) return { ...p, respondida: { fecha: '19 nov 2026', ...RESPONDIDAS_19_NOV[p.id] } }
