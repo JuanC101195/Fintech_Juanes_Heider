@@ -305,3 +305,4 @@ Preguntas para Carlos tras la reunión del 2 de diciembre y la auditoría legal.
 | R19-IVA-COBRANZA | Cobranza de 25.000: ¿la empresa es responsable de IVA y cómo se fija la tarifa? | Abierta | Pregunta R19-IVA-COBRANZA (ronda 19). Hoy sin IVA (D101); reemplaza R18-IVA-COBRANZA. |
 | R19-SERVICIOS-TERCEROS | Servicios de terceros: ¿se causan o solo se reconoce lo recaudado? | Abierta | Pregunta R19-SERVICIOS-TERCEROS (ronda 19). Cambio contable por validar con Diego; reemplaza R17-SERVICIOS-CIERRE. |
 | R19-EXCEDENTE-DEVOLUCION | Excedentes por devolver (última cuota y retoma): ¿en qué plazo y con varias operaciones? | Abierta | Pregunta R19-EXCEDENTE-DEVOLUCION (ronda 19). Hoy solo cuenta por pagar, sin plazo. |
+| R19-RESIDUO-TRAS-PLAZO | Deuda sin cobrar al llegar al plazo límite (24 meses): ¿qué hace el motor? | Abierta | Pregunta R19-RESIDUO-TRAS-PLAZO (ronda 19). Hoy el motor se detiene y queda EN_MORA con residuo. |

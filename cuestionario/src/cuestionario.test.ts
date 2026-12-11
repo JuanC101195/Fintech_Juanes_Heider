@@ -90,7 +90,7 @@ describe('preguntas', () => {
     expect(TODAS.find((p) => p.id === 'R10-PERIODO-ATRASADO')!.respondida!.nota).toBeUndefined()
     expect(TODAS.find((p) => p.id === 'R11-SEGUROS-TRAS-SUSPENSION')!.respondida!.nota).toBeUndefined()
 
-    expect(PREGUNTAS.map((p) => p.id).sort()).toEqual(['R19-ACELERACION-CUOTAS', 'R19-CARTERA-PERDIDA-COBRO-FONDO', 'R19-CARTERA-PERDIDA-POLITICA', 'R19-EXCEDENTE-DEVOLUCION', 'R19-HOLGURA-DIAS', 'R19-IVA-COBRANZA', 'R19-SERVICIOS-TERCEROS'])
+    expect(PREGUNTAS.map((p) => p.id).sort()).toEqual(['R19-ACELERACION-CUOTAS', 'R19-CARTERA-PERDIDA-COBRO-FONDO', 'R19-CARTERA-PERDIDA-POLITICA', 'R19-EXCEDENTE-DEVOLUCION', 'R19-HOLGURA-DIAS', 'R19-IVA-COBRANZA', 'R19-RESIDUO-TRAS-PLAZO', 'R19-SERVICIOS-TERCEROS'])
     for (const p of PREGUNTAS) expect(p.opciones.filter((o) => o.codigo !== CODIGO_PENDIENTE).length, p.id).toBeGreaterThanOrEqual(2)
   })
 
@@ -130,14 +130,14 @@ describe('preguntas', () => {
   it('la ronda 19 repregunta lo que Carlos dejó pendiente o contradictorio en la ronda 18', () => {
     const q = (id: string) => TODAS.find((p) => p.id === id)!
     const cod = (id: string) => q(id).opciones.map((o) => o.codigo).filter((c) => c !== CODIGO_PENDIENTE)
-    expect(TODAS.filter((x) => x.id.startsWith('R19-'))).toHaveLength(7)
+    expect(TODAS.filter((x) => x.id.startsWith('R19-'))).toHaveLength(8)
     // Lo que respondió el 10 de diciembre ya no se pregunta; lo pendiente apunta a su pregunta nueva.
     expect(q('R18-COBRANZA-DESDE-CUANDO').respondida!.fecha).toBe('10 dic 2026')
     expect(q('R18-ACELERACION').respondida!.reemplazadaPor).toBe('R19-ACELERACION-CUOTAS')
     expect(q('R18-CARTERA-PERDIDA').respondida!.reemplazadaPor).toBe('R19-CARTERA-PERDIDA-POLITICA')
     expect(q('R18-IVA-COBRANZA').respondida!.reemplazadaPor).toBe('R19-IVA-COBRANZA')
     expect(q('R17-SERVICIOS-CIERRE').respondida!.reemplazadaPor).toBe('R19-SERVICIOS-TERCEROS')
-    expect(cod('R19-ACELERACION-CUOTAS')).toEqual(['sin-clausula', 'primer-dia-de-mora', 'n-cuotas', 'otro'])
+    expect(cod('R19-ACELERACION-CUOTAS')).toEqual(['sin-clausula', 'primer-dia-de-mora', 'n-cuotas', 'decision-registrada', 'otro'])
     expect(cod('R19-IVA-COBRANZA')).toEqual(['sin-iva', 'iva-adicional', 'iva-incluido', 'otro'])
     expect(q('R19-IVA-COBRANZA').contexto).toContain('29.750')
     // Ninguna produce ajustes todavía: la respuesta decide qué se implementa.
