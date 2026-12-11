@@ -2743,6 +2743,7 @@ const RONDA_19: Pregunta[] = [
       { codigo: 'sin-clausula', texto: 'Sin cláusula en el motor por ahora: la mora sigue sobre el capital de las cuotas vencidas (lo que hace el motor hoy)' },
       { codigo: 'primer-dia-de-mora', texto: 'Desde el primer día de mora, sobre el 100 % del capital' },
       { codigo: 'n-cuotas', texto: 'Con un número de cuotas vencidas', detalle: 'Indique cuántas cuotas (por ejemplo 2, igual que la marca de recuperación).', pideTexto: true },
+      { codigo: 'decision-registrada', texto: 'Solo cuando una persona la ejerce y registra la fecha', detalle: 'El Código General del Proceso (art. 431) pide precisar desde qué fecha se ejerce la cláusula; así la mora sobre el 100 % del capital corre desde esa fecha y no antes.' },
       { codigo: 'otro', texto: 'Otra regla', pideTexto: true },
     ],
   },
@@ -2873,7 +2874,25 @@ const RESPONDIDAS_19_NOV: Record<string, Omit<Respondida, 'fecha'>> = {
   'R16-PRIMERA-CUOTA-EXCEL': { referencia: 'Documento 19 nov', respuesta: 'Se carga la lógica de su Excel mejorado: primera cuota = cuota fija × días reales / días nominales (primero el interés de los días, el resto a capital) y desde la segunda se recalcula la cuota fija con el saldo y las cuotas restantes; sin capital diferido (D90).' },
 }
 
-export const TODAS: Pregunta[] = [...BASE, ...RONDA_3, ...RONDA_4, ...RONDA_5, ...RONDA_6, ...RONDA_7, ...RONDA_8, ...RONDA_9, ...RONDA_10, ...RONDA_11, ...RONDA_12, ...RONDA_13, ...RONDA_14, ...RONDA_15, ...RONDA_16, ...RONDA_17, ...RONDA_18, ...RONDA_19].map((p) => {
+const RONDA_19B: Pregunta[] = [
+  {
+    id: 'R19-RESIDUO-TRAS-PLAZO',
+    bloque: PAGOS,
+    titulo: 'Si al llegar al plazo límite (24 meses) queda deuda sin cobrar, ¿qué hace el motor?',
+    contexto:
+      'Hoy el motor deja de correr en el plazo límite. Un crédito mensual con un atraso llega a ese punto con deuda pendiente (por ejemplo, un pago un día tarde puede dejar unos 70.000 de mora y cobranza), el estado queda EN_MORA y nada la cobra. Debe decidirse qué ocurre con ese saldo. Este caso aparece sobre todo en créditos mensuales.',
+    excelHoy: 'El Excel no proyecta más allá del plazo.',
+    opciones: [
+      { codigo: 'sigue-hasta-saldar', texto: 'El motor sigue generando periodos hasta saldar lo pendiente' },
+      { codigo: 'recuperacion', texto: 'Pasa a recuperación (dación o retoma) con lo pendiente' },
+      { codigo: 'castigo-fondo', texto: 'Se declara cartera perdida y se cobra al fondo' },
+      { codigo: 'queda-como-hoy', texto: 'Queda como hoy: EN_MORA con residuo, sin más periodos' },
+      { codigo: 'otro', texto: 'Otra regla', pideTexto: true },
+    ],
+  },
+]
+
+export const TODAS: Pregunta[] = [...BASE, ...RONDA_3, ...RONDA_4, ...RONDA_5, ...RONDA_6, ...RONDA_7, ...RONDA_8, ...RONDA_9, ...RONDA_10, ...RONDA_11, ...RONDA_12, ...RONDA_13, ...RONDA_14, ...RONDA_15, ...RONDA_16, ...RONDA_17, ...RONDA_18, ...RONDA_19, ...RONDA_19B].map((p) => {
   if (RESPONDIDAS_10_DIC[p.id]) return { ...p, respondida: { fecha: '10 dic 2026', ...RESPONDIDAS_10_DIC[p.id] } }
   if (RESPONDIDAS_2_DIC[p.id]) return { ...p, respondida: { fecha: '2 dic 2026', ...RESPONDIDAS_2_DIC[p.id] } }
   if (RESPONDIDAS_19_NOV[p.id]) return { ...p, respondida: { fecha: '19 nov 2026', ...RESPONDIDAS_19_NOV[p.id] } }

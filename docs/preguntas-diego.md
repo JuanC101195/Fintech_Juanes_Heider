@@ -27,6 +27,7 @@ Lo que quedó abierto en la reunión del 2 de diciembre con Carlos Pareja (D95 a
 | R19-IVA-COBRANZA | Cobranza de 25.000: ¿responsable de IVA y tarifa? | (a) Sin IVA (lo que hace el motor). (b) 25.000 más IVA (29.750). (c) IVA incluido. (d) Sin verificar con el contador. |
 | R19-SERVICIOS-TERCEROS | Servicios de terceros: ¿se causan o solo se reconoce lo recaudado? | (a) Se causan y lo no recaudado se extingue (lo que hace el motor). (b) Solo lo recaudado, como pasivo para terceros. (c) Según el contrato de cada tercero. (d) Otro. |
 | R19-EXCEDENTE-DEVOLUCION | Excedentes por devolver: ¿plazo y varias operaciones? | (a) Solo cuenta por pagar (lo que hace el motor). (b) Con plazo máximo de devolución. (c) Con varias operaciones, aplicar a las vigentes. (d) Otra. |
+| R19-RESIDUO-TRAS-PLAZO | Deuda sin cobrar al llegar al plazo límite: ¿qué hace el motor? | (a) Sigue generando periodos hasta saldar. (b) Pasa a recuperación. (c) Cartera perdida y cobro al fondo. (d) Queda como hoy. (e) Otra. |
 
 ## Ronda 17 · Abierta (30 nov 2026)
 
