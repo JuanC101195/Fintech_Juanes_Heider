@@ -26,7 +26,8 @@ class RespuestasDiegoRonda15RespondidaTest {
     private final MotorCartera motor = new MotorCartera();
 
     private static ReglasNegocio negocio() {
-        return ReglasNegocioConfiguradaTest.negocio();
+        // D88/D91 se prueban con el cargo en la fila del vencimiento; el momento nuevo (D102) lo prueba RespuestasCarlosRonda18Test.
+        return ReglasNegocioConfiguradaTest.negocio().conCobranzaDesdeDiaSiguiente(false);
     }
 
     private static Movimiento fila(List<Movimiento> m, int periodo) {

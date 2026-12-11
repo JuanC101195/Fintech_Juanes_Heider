@@ -121,6 +121,7 @@ class ReglasNegocioClavesTest {
                 "comparacionCobranza", "marcaPorCociente", "alcanceProrrateoPrimeraCuota", "cobranzaPorCuotaAtrasada",
                 "baseDiasAnio",
                 "alcanceCobranzaPorCuota",
-                "contadorVencidasPorCociente");
+                "contadorVencidasPorCociente",
+                "cobranzaDesdeDiaSiguiente");
     }
 }

@@ -311,7 +311,13 @@ class PropiedadesFinancierasAuditTest {
             boolean enCurso = rn.umbralesCuentanCuotaEnCurso() && !rn.cobranzaPorCociente();
             int cuentanComoMaximo = enCurso && puedeAtrasar ? prev.cuotasVencidas() + 1 : prev.cuotasVencidas();
             int cuentanComoMinimo = enCurso && seguroAtrasa ? prev.cuotasVencidas() + 1 : prev.cuotasVencidas();
-            if (rn.cobranzaPorCuotaAtrasadaActiva()) {
+            if (rn.cobranzaPorCuotaAtrasadaActiva() && rn.cobranzaDesdeDiaSiguiente()) {
+                // I16b (R18-COBRANZA-DESDE-CUANDO, D102): el cargo se causa desde el día siguiente al vencimiento, así que la
+                // primera fila nunca lo trae (ninguna cuota ha vencido antes de ella).
+                if (m.periodo() == 1 && m.cobranzaCausada().signum() > 0) {
+                    violacion("I16b cobranza en la primera fila con el cargo desde el día siguiente", id, repro);
+                }
+            } else if (rn.cobranzaPorCuotaAtrasadaActiva()) {
                 // I16 (D88, temporal): el cargo por cuota atrasada reemplaza a la cobranza anterior; una cuota pagada a tiempo
                 // (sin instrucción, PagoContractual sin días o PagoAlDia) nunca lo causa, y un periodo sin pago dentro del
                 // plazo pactado, con cobranza activa, saldo y mora en la semana sin pago, siempre lo causa.

@@ -20,6 +20,13 @@ Lo que quedó abierto en la reunión del 2 de diciembre con Carlos Pareja (D95 a
 | R18-SERVICIOS-TRAS-PLAZO | Servicios después del plazo: ¿hasta cuándo se cobran? | (a) Mientras haya saldo de capital (lo que hace el motor). (b) Solo hasta el plazo pactado. (c) Solo si el contrato lo autoriza. (d) Otra. |
 | R18-SMMLV | Tope de 6 SMMLV: ¿cuál es el salario mínimo que debemos usar? | (a) 1.750.905 (lo que usa el motor). (b) Otro valor. |
 | R18-EXCEDENTE-ULTIMA-CUOTA | Si el cliente paga de más en la última cuota, ¿qué se hace con el excedente? | (a) Cuenta por pagar al cliente, íntegra (lo que hace el motor). (b) Se aplica primero a otras obligaciones. (c) Otra, con plazo de devolución. |
+| R19-ACELERACION-CUOTAS | Cláusula aceleratoria: ¿con cuántas cuotas vencidas se da por vencido todo el saldo? (Carlos, ronda 19) | (a) Sin cláusula por ahora (lo que hace el motor). (b) Desde el primer día de mora. (c) Con un número de cuotas vencidas. (d) Otra. |
+| R19-HOLGURA-DIAS | ¿Habrá días de holgura antes de causar la mora o la cobranza? | (a) Sin holgura (lo que hace el motor). (b) Solo para la cobranza. (c) Para la mora y la cobranza. (d) Otra. |
+| R19-CARTERA-PERDIDA-POLITICA | Cartera perdida: ¿cuándo se declara? | (a) El motor no la declara (lo que hace el motor). (b) Solo por decisión registrada. (c) Por días de mora. (d) Por cuotas vencidas. (e) Otra. |
+| R19-CARTERA-PERDIDA-COBRO-FONDO | Cartera perdida: ¿qué se le cobra al fondo? | (a) Capital e intereses de mora desde el último pago. (b) Capital e intereses corrientes y de mora. (c) Todo lo adeudado. (d) Otra. |
+| R19-IVA-COBRANZA | Cobranza de 25.000: ¿responsable de IVA y tarifa? | (a) Sin IVA (lo que hace el motor). (b) 25.000 más IVA (29.750). (c) IVA incluido. (d) Sin verificar con el contador. |
+| R19-SERVICIOS-TERCEROS | Servicios de terceros: ¿se causan o solo se reconoce lo recaudado? | (a) Se causan y lo no recaudado se extingue (lo que hace el motor). (b) Solo lo recaudado, como pasivo para terceros. (c) Según el contrato de cada tercero. (d) Otro. |
+| R19-EXCEDENTE-DEVOLUCION | Excedentes por devolver: ¿plazo y varias operaciones? | (a) Solo cuenta por pagar (lo que hace el motor). (b) Con plazo máximo de devolución. (c) Con varias operaciones, aplicar a las vigentes. (d) Otra. |
 
 ## Ronda 17 · Abierta (30 nov 2026)
 

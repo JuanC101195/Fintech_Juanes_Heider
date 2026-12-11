@@ -160,6 +160,10 @@ import java.math.BigDecimal;
  * @param alcanceCobranzaPorCuota  cuándo se causa el cargo de {@link #cobranzaPorCuotaAtrasada} (R15-COBRANZA-CUOTA, Diego
  *                                 2026-11-18, D91): solo cuando la cuota del periodo no se cubre a tiempo, o además cuando la
  *                                 cuota se paga a tiempo y queda algo pendiente de antes
+ * @param cobranzaDesdeDiaSiguiente R18-COBRANZA-DESDE-CUANDO (Carlos Pareja, 2026-12-10, D102): el cargo de cobranza por
+ *                                 cuota atrasada se causa desde el día siguiente al vencimiento, junto con la mora, es decir
+ *                                 en la fila del periodo siguiente y no en la del vencimiento; con {@code false} (el Excel)
+ *                                 se causa en la fila del vencimiento
  * @param contadorVencidasPorCociente R14-MARCA-SEMANAS (Diego 2026-11-18, D92): «no deberían existir 2 marcaciones diferentes
  *                                 sino solo una que sea el resultado de saldo en mora ÷ cuota total». Con {@code true} las
  *                                 cuotas vencidas de cada periodo son la parte entera de ese cociente al cierre (la misma
@@ -201,7 +205,8 @@ public record ReglasNegocio(
         BigDecimal cobranzaPorCuotaAtrasada,
         int baseDiasAnio,
         AlcanceCobranzaPorCuota alcanceCobranzaPorCuota,
-        boolean contadorVencidasPorCociente) {
+        boolean contadorVencidasPorCociente,
+        boolean cobranzaDesdeDiaSiguiente) {
 
     /** Clave de {@link #diasMora}; se repite en la validación y en {@link #desde}. */
     private static final String DIAS_MORA = "diasMora";
@@ -318,6 +323,7 @@ public record ReglasNegocio(
             .baseDiasAnio(co.financiera.cartera.nucleo.Tasas.BASE_365)
             .alcanceCobranzaPorCuota(AlcanceCobranzaPorCuota.CUOTA_DEL_PERIODO)
             .contadorVencidasPorCociente(false)
+            .cobranzaDesdeDiaSiguiente(false)
             .construir();
 
     /** R15-COBRANZA-CUOTA (D91): cuándo causa el cargo de cobranza por cuota atrasada (D88). */
@@ -597,7 +603,8 @@ public record ReglasNegocio(
             decimal("cobranzaPorCuotaAtrasada", Constructor::cobranzaPorCuotaAtrasada),
             entera("baseDiasAnio", Constructor::baseDiasAnio),
             enumerada("alcanceCobranzaPorCuota", AlcanceCobranzaPorCuota.class, Constructor::alcanceCobranzaPorCuota),
-            booleana("contadorVencidasPorCociente", Constructor::contadorVencidasPorCociente));
+            booleana("contadorVencidasPorCociente", Constructor::contadorVencidasPorCociente),
+            booleana("cobranzaDesdeDiaSiguiente", Constructor::cobranzaDesdeDiaSiguiente));
 
     static {
         verificarTabla();
@@ -783,6 +790,11 @@ public record ReglasNegocio(
         return copia().alcanceCobranzaPorCuota(valor).construir();
     }
 
+    /** D102 (R18-COBRANZA-DESDE-CUANDO): si el cargo de cobranza por cuota atrasada se causa desde el día siguiente. */
+    public ReglasNegocio conCobranzaDesdeDiaSiguiente(boolean valor) {
+        return copia().cobranzaDesdeDiaSiguiente(valor).construir();
+    }
+
     /** D92 (R14-MARCA-SEMANAS): si las cuotas vencidas se miden con el cociente saldo en mora ÷ cuota total. */
     public ReglasNegocio conContadorVencidasPorCociente(boolean valor) {
         return copia().contadorVencidasPorCociente(valor).construir();
@@ -848,6 +860,7 @@ public record ReglasNegocio(
         private int baseDiasAnio;
         private AlcanceCobranzaPorCuota alcanceCobranzaPorCuota;
         private boolean contadorVencidasPorCociente;
+        private boolean cobranzaDesdeDiaSiguiente;
 
         /** Vacío: hay que fijar todo (los booleanos quedan en {@code false}); para partir de algo, {@link #copia()}. */
         public Constructor() {
@@ -891,6 +904,7 @@ public record ReglasNegocio(
             baseDiasAnio = r.baseDiasAnio;
             alcanceCobranzaPorCuota = r.alcanceCobranzaPorCuota;
             contadorVencidasPorCociente = r.contadorVencidasPorCociente;
+            cobranzaDesdeDiaSiguiente = r.cobranzaDesdeDiaSiguiente;
         }
 
         public Constructor prelacion(OrdenPrelacion valor) {
@@ -1073,6 +1087,11 @@ public record ReglasNegocio(
             return this;
         }
 
+        public Constructor cobranzaDesdeDiaSiguiente(boolean valor) {
+            cobranzaDesdeDiaSiguiente = valor;
+            return this;
+        }
+
         public ReglasNegocio construir() {
             return new ReglasNegocio(
                     prelacion, formulaMora, baseInteres, topeCobranzaPorPago, baseServicios,
@@ -1084,7 +1103,7 @@ public record ReglasNegocio(
                     umbralesCuentanCuotaEnCurso, seguroTodoRiesgoPorcentajeMensual, causacionServicios,
                     umbralCocienteCobranza, baseMoraCobranza, comparacionCobranza, marcaPorCociente,
                     alcanceProrrateoPrimeraCuota, cobranzaPorCuotaAtrasada, baseDiasAnio,
-                    alcanceCobranzaPorCuota, contadorVencidasPorCociente);
+                    alcanceCobranzaPorCuota, contadorVencidasPorCociente, cobranzaDesdeDiaSiguiente);
         }
     }
 

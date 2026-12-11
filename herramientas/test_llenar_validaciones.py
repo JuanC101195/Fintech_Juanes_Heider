@@ -31,7 +31,7 @@ class ExtractoresTest(unittest.TestCase):
         # va 5.034 más (antes 1032390.172587373134571221537897364). Ronda 10 (D70, D71): fondo y asistencia de la 41 y la
         # 42 se causan siempre y no hay cobranza por cociente: el abono paga 39.256 más de pendientes (antes 1037424,17...).
         # Ronda 15 (D88 temporal, D89): 3 cargos de 25.000 y la base 360 suben los pendientes a 578.545,99 (antes 998168,17...). Reunión 2-dic: base 365 otra vez, 576.831,83.
-        self.assertEqual(v.campo('abonoExtra')(self.r, 42), Decimal('923168.1725873731345712215378973645'))
+        self.assertEqual(v.campo('abonoExtra')(self.r, 42), Decimal('948168.1725873731345712215378973645'))
         self.assertEqual(v.campo('cuotasVencidas')(self.r, 42), Decimal(0))
 
     def test_campo_anidado(self):

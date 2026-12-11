@@ -39,7 +39,8 @@ class RespuestasDiegoRonda15Test {
 
     /** Las instrucciones del 5 nov con los supuestos de la ronda 15, antes de las respuestas del 18 nov (D91 y D92). */
     private static ReglasNegocio negocio() {
-        return ReglasNegocioConfiguradaTest.negocio().conAlcanceCobranzaPorCuota(ReglasNegocio.AlcanceCobranzaPorCuota.CUOTA_DEL_PERIODO).conContadorVencidasPorCociente(false);
+        return ReglasNegocioConfiguradaTest.negocio().conAlcanceCobranzaPorCuota(ReglasNegocio.AlcanceCobranzaPorCuota.CUOTA_DEL_PERIODO).conContadorVencidasPorCociente(false)
+                .conCobranzaDesdeDiaSiguiente(false);   // D88/D91 en la fila del vencimiento; D102 se prueba aparte
     }
 
     private static Movimiento fila(List<Movimiento> m, int periodo) {

@@ -94,6 +94,9 @@ public final class FormatoInstantanea {
         w.linea("usuraPorAplicar", i.usuraPorAplicar() == null ? "" : texto(i.usuraPorAplicar()));
         w.linea("marcadoParaRecuperacion", String.valueOf(i.marcadoParaRecuperacion()));
         w.dinero("capitalSinInteres", i.capitalSinInteres());
+        if (i.cobranzaDiferida().signum() != 0) {   // opcional: las instantáneas anteriores a D102 no la traen
+            w.dinero("cobranzaDiferida", i.cobranzaDiferida());
+        }
         return w.toString();
     }
 
@@ -130,7 +133,7 @@ public final class FormatoInstantanea {
                 r.dinero("saldoPlan"), r.dinero("capitalVencido"), r.dinero("cxcInteres"), r.dinero("cxcMora"),
                 r.dinero("cxcCobranza"), r.servicios("cxcServicios"), r.entero("cuotasVigentes"), r.entero("cuotasVencidas"),
                 r.servicios("recaudadoDelMes"), usura.isEmpty() ? null : new BigDecimal(usura),
-                r.booleano("marcadoParaRecuperacion"), r.dinero("capitalSinInteres"));
+                r.booleano("marcadoParaRecuperacion"), r.dinero("capitalSinInteres"), r.dineroOpcional("cobranzaDiferida"));
         r.verificarQueNoSobra();
         return i;
     }

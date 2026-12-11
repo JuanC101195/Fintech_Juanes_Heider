@@ -16,7 +16,7 @@ class VersionReglasTest {
      * Huella fija del perfil EXCEL. Si cambia, cambió el formato canónico o una regla del Excel: las dos cosas son
      * versiones nuevas y deben decidirse a propósito (ADR 0004), nunca regenerarse en silencio.
      */
-    private static final String HUELLA_EXCEL = "9b630ee3ae6e33181a8dd4e201c77da478bda61c7c5399b4538c1d962b72c8b9";
+    private static final String HUELLA_EXCEL = "295e75da7e164ae2bb381cfad885c14ddfdc5465423268cd4f657e7c11d33139";
 
     @Test
     void elContenidoCanonicoTieneElFormatoYTodasLasClavesEnOrden() {
@@ -43,6 +43,7 @@ cobranzaPorCuotaAtrasada=0
 baseDiasAnio=365
 alcanceCobranzaPorCuota=CUOTA_DEL_PERIODO
 contadorVencidasPorCociente=false
+cobranzaDesdeDiaSiguiente=false
 """);
     }
 

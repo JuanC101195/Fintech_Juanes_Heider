@@ -187,7 +187,8 @@ public final class MotorCartera {
             return new Instantanea(periodoActual, terminado, null, escenario.operacion(), p, escenario.cobranzaActiva(),
                     escenario.calendario().orElse(null), s.tasas, s.cuota, s.saldo, s.saldoPlan, s.capitalVencido,
                     s.cxcInteres, s.cxcMora, s.cxcCobranza, s.cxcServicios, s.cuotasVigentes, cuotasVencidas,
-                    recaudadoDelMes, usuraPorAplicar, recuperacion.marcadoParaRecuperacion(), s.capitalSinInteres);
+                    recaudadoDelMes, usuraPorAplicar, recuperacion.marcadoParaRecuperacion(), s.capitalSinInteres,
+                    s.cobranzaDiferida);
         }
 
         private Movimiento desembolso() {
@@ -246,9 +247,17 @@ public final class MotorCartera {
             boolean cubreLoExigible = !escenario.reglas().cobranzaPorCuotaConPendientes()
                     || prelacion.recibido(pago, cuotaTotal, cuotaDelPeriodo, saldoInicial, causado)
                             .compareTo(restar(prelacion.exigibleALaFecha(causado), Calc.EPSILON_SALDO)) >= 0;
+            BigDecimal cobranzaDelVencimiento = causado.cobranza();
             causado = causador.conCobranzaPorCuotaAtrasada(causado,
                     new Causador.PeriodoACausar(periodo, saldoInicial, sinPagoSinMora, dias, false), pago, cuotaTotal,
                     cubreLoExigible);
+            if (escenario.reglas().cobranzaDesdeDiaSiguiente()) {
+                // R18-COBRANZA-DESDE-CUANDO (D102): el cargo de la cuota que vence atrasada en este periodo se causa en la fila
+                // siguiente, junto con la mora; en esta fila se causa el de la cuota atrasada del periodo anterior.
+                BigDecimal nuevo = restar(causado.cobranza(), cobranzaDelVencimiento);
+                causado = causado.conCobranza(sumar(cobranzaDelVencimiento, s.cobranzaDiferida));
+                s.cobranzaDiferida = esCero(saldoInicial) ? CERO : nuevo;
+            }
             BigDecimal recibido = prelacion.recibido(pago, cuotaTotal, cuotaDelPeriodo, saldoInicial, causado);
             Reparto reparto = prelacion.repartir(recibido, saldoInicial, causado);
             prelacion.actualizarSaldos(saldoInicial, causado, reparto, sinPagoSinMora);
